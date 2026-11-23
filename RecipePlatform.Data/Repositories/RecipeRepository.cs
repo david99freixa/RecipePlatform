@@ -96,4 +96,16 @@ public class RecipeRepository : IRecipeRepository
             .ToList();
     }
 
+    public Recipe? GetForRevisionApproval(int id)
+    {
+        // Carregar a receita pública com as relações a atualizar
+        return _context.Recipes
+            .Where(recipe => recipe.Id == id)
+            .Include(recipe => recipe.Categories)
+            .Include(recipe => recipe.RecipeIngredients)
+            .Include(recipe => recipe.Steps)
+            .AsSplitQuery()
+            .SingleOrDefault();
+    }
+
 }

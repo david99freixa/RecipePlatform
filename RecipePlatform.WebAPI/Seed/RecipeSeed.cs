@@ -1,0 +1,367 @@
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using RecipePlatform.Data;
+using RecipePlatform.Domain.Entities;
+using RecipePlatform.Domain.Enums;
+using System.Security.Cryptography;
+
+namespace RecipePlatform.WebAPI.Seed;
+
+public static class RecipeSeed
+{
+    // Estrutura auxiliar para organizar as receitas de exemplo
+    private sealed record RecipeExample(
+        string Title,
+        string Description,
+        int Minutes,
+        Difficulty Difficulty,
+        string[] Categories,
+        (string Name, double Quantity, IngredientUnit Unit)[] Ingredients,
+        string[] Steps);
+
+    public static async Task InitializeAsync(
+        ApplicationContext context,
+        IPasswordHasher<User> passwordHasher)
+    {
+        // 1. Criar três autores fictícios, se ainda não existirem
+        var authorData = new[]
+        {
+            ("Ana Martins", "ana.seed@recipeplatform.example"),
+            ("Bruno Costa", "bruno.seed@recipeplatform.example"),
+            ("Carla Silva", "carla.seed@recipeplatform.example")
+        };
+
+        var authors = new List<User>();
+
+        foreach (var (name, email) in authorData)
+        {
+            var user = await context.Users
+                .FirstOrDefaultAsync(u => u.Email == email);
+
+            if (user == null)
+            {
+                user = new User
+                {
+                    Name = name,
+                    Email = email,
+                    Role = Role.User,
+                    IsBlocked = false
+                };
+
+                // Password aleatória: contas apenas para demonstração
+                var randomPassword = Convert.ToBase64String(
+                    RandomNumberGenerator.GetBytes(32));
+
+                user.PasswordHash = passwordHasher.HashPassword(
+                    user, randomPassword);
+
+                context.Users.Add(user);
+            }
+
+            authors.Add(user);
+        }
+
+        // 2. Carregar categorias e ingredientes existentes
+        var categories = (await context.Categories.ToListAsync())
+            .GroupBy(c => c.Title.Trim(),
+                StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(),
+                StringComparer.OrdinalIgnoreCase);
+
+        var ingredients = (await context.Ingredients.ToListAsync())
+            .GroupBy(i => i.Title.Trim(),
+                StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(),
+                StringComparer.OrdinalIgnoreCase);
+
+        // Reutilizar ou criar uma categoria
+        Category GetCategory(string name)
+        {
+            if (categories.TryGetValue(name, out var existing))
+                return existing;
+
+            var category = new Category { Title = name };
+            context.Categories.Add(category);
+            categories.Add(name, category);
+            return category;
+        }
+
+        // Reutilizar ou criar um ingrediente
+        Ingredient GetIngredient(string name)
+        {
+            if (ingredients.TryGetValue(name, out var existing))
+                return existing;
+
+            var ingredient = new Ingredient { Title = name };
+            context.Ingredients.Add(ingredient);
+            ingredients.Add(name, ingredient);
+            return ingredient;
+        }
+
+        // 3. Definir as dez receitas de demonstração
+        var examples = new RecipeExample[]
+        {
+            new(
+                "Panquecas de Aveia",
+                "Panquecas simples e nutritivas para o pequeno-almoço.",
+                20, Difficulty.Easy,
+                ["Pequeno-almoço", "Vegetariano"],
+                [
+                    ("Aveia", 120, IngredientUnit.Grams),
+                    ("Leite", 200, IngredientUnit.Milliliters),
+                    ("Ovos", 2, IngredientUnit.Units),
+                    ("Banana", 1, IngredientUnit.Units)
+                ],
+                [
+                    "Esmagar a banana e misturar com os ovos.",
+                    "Juntar a aveia e o leite até obter uma massa.",
+                    "Cozinhar pequenas porções numa frigideira."
+                ]
+            ),
+            new(
+                "Massa com Atum e Tomate",
+                "Massa rápida com atum e molho de tomate.",
+                25, Difficulty.Easy,
+                ["Massas", "Peixe"],
+                [
+                    ("Massa", 250, IngredientUnit.Grams),
+                    ("Atum", 150, IngredientUnit.Grams),
+                    ("Tomate", 2, IngredientUnit.Units),
+                    ("Azeite", 20, IngredientUnit.Milliliters)
+                ],
+                [
+                    "Cozer a massa em água.",
+                    "Refogar o tomate com azeite e juntar o atum.",
+                    "Misturar a massa com o molho e servir."
+                ]
+            ),
+            new(
+                "Sopa de Legumes",
+                "Sopa caseira com legumes variados.",
+                40, Difficulty.Easy,
+                ["Sopas", "Vegetariano"],
+                [
+                    ("Batata", 300, IngredientUnit.Grams),
+                    ("Cenoura", 200, IngredientUnit.Grams),
+                    ("Courgette", 200, IngredientUnit.Grams),
+                    ("Água", 1, IngredientUnit.Liters)
+                ],
+                [
+                    "Descascar e cortar os legumes.",
+                    "Cozer os legumes em água até ficarem macios.",
+                    "Triturar até obter uma sopa cremosa."
+                ]
+            ),
+            new(
+                "Arroz de Frango",
+                "Arroz de frango tradicional e saboroso.",
+                50, Difficulty.Medium,
+                ["Carnes"],
+                [
+                    ("Arroz", 250, IngredientUnit.Grams),
+                    ("Frango", 500, IngredientUnit.Grams),
+                    ("Cebola", 1, IngredientUnit.Units),
+                    ("Água", 700, IngredientUnit.Milliliters)
+                ],
+                [
+                    "Cortar o frango e picar a cebola.",
+                    "Cozinhar o frango com a cebola.",
+                    "Juntar arroz e água e deixar cozinhar."
+                ]
+            ),
+            new(
+                "Omelete de Espinafres",
+                "Omelete leve com espinafres frescos.",
+                15, Difficulty.Easy,
+                ["Vegetariano", "Pequeno-almoço"],
+                [
+                    ("Ovos", 3, IngredientUnit.Units),
+                    ("Espinafres", 80, IngredientUnit.Grams),
+                    ("Leite", 30, IngredientUnit.Milliliters)
+                ],
+                [
+                    "Bater os ovos com o leite.",
+                    "Saltear ligeiramente os espinafres.",
+                    "Juntar os ovos e cozinhar dos dois lados."
+                ]
+            ),
+            new(
+                "Bolo de Iogurte",
+                "Bolo fofo e simples para acompanhar o chá.",
+                45, Difficulty.Easy,
+                ["Sobremesas"],
+                [
+                    ("Iogurte", 125, IngredientUnit.Grams),
+                    ("Farinha", 250, IngredientUnit.Grams),
+                    ("Açúcar", 180, IngredientUnit.Grams),
+                    ("Ovos", 3, IngredientUnit.Units)
+                ],
+                [
+                    "Misturar o iogurte com os ovos e o açúcar.",
+                    "Acrescentar a farinha e envolver.",
+                    "Colocar numa forma e levar ao forno."
+                ]
+            ),
+            new(
+                "Salada de Grão",
+                "Salada fresca de grão-de-bico e legumes.",
+                15, Difficulty.Easy,
+                ["Saladas", "Vegetariano"],
+                [
+                    ("Grão-de-bico", 300, IngredientUnit.Grams),
+                    ("Tomate", 2, IngredientUnit.Units),
+                    ("Pepino", 1, IngredientUnit.Units),
+                    ("Azeite", 20, IngredientUnit.Milliliters)
+                ],
+                [
+                    "Escorrer e lavar o grão-de-bico cozido.",
+                    "Cortar o tomate e o pepino.",
+                    "Misturar tudo e temperar com azeite."
+                ]
+            ),
+            new(
+                "Salmão no Forno",
+                "Salmão assado com batata e limão.",
+                40, Difficulty.Medium,
+                ["Peixe"],
+                [
+                    ("Salmão", 400, IngredientUnit.Grams),
+                    ("Batata", 400, IngredientUnit.Grams),
+                    ("Limão", 1, IngredientUnit.Units),
+                    ("Azeite", 25, IngredientUnit.Milliliters)
+                ],
+                [
+                    "Cortar as batatas e colocar num tabuleiro.",
+                    "Juntar o salmão, o limão e o azeite.",
+                    "Levar ao forno até o peixe estar cozinhado."
+                ]
+            ),
+            new(
+                "Creme de Abóbora",
+                "Creme de abóbora suave e reconfortante.",
+                35, Difficulty.Easy,
+                ["Sopas", "Vegetariano"],
+                [
+                    ("Abóbora", 500, IngredientUnit.Grams),
+                    ("Cenoura", 150, IngredientUnit.Grams),
+                    ("Cebola", 1, IngredientUnit.Units),
+                    ("Água", 800, IngredientUnit.Milliliters)
+                ],
+                [
+                    "Cortar a abóbora, a cenoura e a cebola.",
+                    "Cozer os ingredientes em água.",
+                    "Triturar até obter um creme homogéneo."
+                ]
+            ),
+            new(
+                "Tostas de Abacate",
+                "Tostas rápidas de abacate e tomate.",
+                10, Difficulty.Easy,
+                ["Lanches", "Vegetariano"],
+                [
+                    ("Pão", 2, IngredientUnit.Units),
+                    ("Abacate", 1, IngredientUnit.Units),
+                    ("Tomate", 1, IngredientUnit.Units)
+                ],
+                [
+                    "Tostar as fatias de pão.",
+                    "Esmagar o abacate e espalhar no pão.",
+                    "Adicionar o tomate cortado e servir."
+                ]
+            )
+        };
+
+        // 4. Criar as receitas e respetivos dados relacionados
+        for (int i = 0; i < examples.Length; i++)
+        {
+            var example = examples[i];
+            var author = authors[i % authors.Count];
+
+            // Impedir que a seed duplique receitas ao reiniciar
+            bool exists = await context.Recipes.AnyAsync(recipe =>
+                recipe.Title == example.Title &&
+                recipe.Author.Email == author.Email);
+
+            if (exists)
+                continue;
+
+            var recipe = new Recipe
+            {
+                Title = example.Title,
+                Description = example.Description,
+                DurationInMinutes = example.Minutes,
+                Difficulty = example.Difficulty,
+                Author = author,
+                Status = Status.Approved,
+                ReviewedAt = DateTime.UtcNow
+            };
+
+            // Associar categorias
+            foreach (var name in example.Categories)
+                recipe.Categories.Add(GetCategory(name));
+
+            // Associar ingredientes e respetivas quantidades
+            foreach (var item in example.Ingredients)
+            {
+                recipe.RecipeIngredients.Add(new RecipeIngredient
+                {
+                    Ingredient = GetIngredient(item.Name),
+                    Quantity = item.Quantity,
+                    Unit = item.Unit
+                });
+            }
+
+            // Criar passos numerados automaticamente
+            for (int order = 0; order < example.Steps.Length; order++)
+            {
+                recipe.Steps.Add(new Step
+                {
+                    Title = $"Passo {order + 1}",
+                    Description = example.Steps[order],
+                    Order = order + 1
+                });
+            }
+
+            // Dois utilizadores deixam comentários e avaliações
+            var first = authors[(i + 1) % authors.Count];
+            var second = authors[(i + 2) % authors.Count];
+
+            recipe.Comments.Add(new Comment
+            {
+                User = first,
+                Text = "Receita simples e bem explicada.",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            recipe.Comments.Add(new Comment
+            {
+                User = second,
+                Text = "Gostei dos ingredientes e da preparação.",
+                CreatedAt = DateTime.UtcNow
+            });
+
+            recipe.Ratings.Add(new Rating
+            {
+                User = first,
+                Value = 5
+            });
+
+            recipe.Ratings.Add(new Rating
+            {
+                User = second,
+                Value = 4
+            });
+
+            // Guardar a receita nos favoritos de um utilizador
+            recipe.Favorites.Add(new Favorite
+            {
+                User = first
+            });
+
+            context.Recipes.Add(recipe);
+        }
+
+        // 5. Guardar tudo em conjunto
+        await context.SaveChangesAsync();
+    }
+}

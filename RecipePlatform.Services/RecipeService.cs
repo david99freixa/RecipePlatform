@@ -38,45 +38,75 @@ public class RecipeService : IRecipeService
         return _recipeRepository.GetApprovedByIdWithDetails(id);
     }
 
+
     public int SubmitRecipe(SubmitRecipeDto dto, int authorId)
     {
         ArgumentNullException.ThrowIfNull(dto);
 
-        // 1.Validar Autor
+        // 1. Confirmar que o autor pode criar receitas
         if (!_userService.CanSubmitRecipe(authorId))
         {
-            throw new InvalidOperationException("O utilizador não pode submeter receitas.");
+            throw new InvalidOperationException(
+                "O utilizador não pode submeter receitas.");
         }
 
-        //2. Validar os dados principais da receita
-        if (string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.Description) || dto.DurationInMinutes <= 0 || !Enum.IsDefined(dto.Difficulty))
+        // 2. Validar os dados principais
+        if (string.IsNullOrWhiteSpace(dto.Title) ||
+            string.IsNullOrWhiteSpace(dto.Description) ||
+            dto.DurationInMinutes <= 0 ||
+            !Enum.IsDefined(dto.Difficulty))
         {
-            throw new ArgumentException("Os dados principais da receita são inválidos.");
+            throw new ArgumentException(
+                "Os dados principais da receita são inválidos.");
         }
 
-        // 3. Validar as listas obrigatórias
-        if (dto.Ingredients == null || dto.Ingredients.Count == 0 || dto.CategoryIds == null || dto.CategoryIds.Count == 0 || dto.Steps == null || dto.Steps.Count == 0)
+        // 3. Confirmar que existem categorias, ingredientes e passos
+        if (dto.CategoryIds == null || dto.CategoryIds.Count == 0 ||
+            dto.Ingredients == null || dto.Ingredients.Count == 0 ||
+            dto.Steps == null || dto.Steps.Count == 0)
         {
-            throw new ArgumentException("A receita deve ter pelo menos um ingrediente, uma categoria e passos.");
+            throw new ArgumentException(
+                "A receita precisa de categorias, ingredientes e passos.");
         }
 
-        //4. Impedir categorias e ingredientes duplicados
-        if (dto.CategoryIds.Distinct().Count() != dto.CategoryIds.Count || dto.Ingredients.Select(i => i.IngredientId).Distinct().Count() != dto.Ingredients.Count)
+        // 4. Validar os ingredientes introduzidos
+        if (dto.Ingredients.Any(item =>
+            string.IsNullOrWhiteSpace(item.Name) ||
+            item.Name.Trim().Length > 150 ||
+            !double.IsFinite(item.Quantity) ||
+            item.Quantity <= 0 ||
+            !Enum.IsDefined(item.Unit)))
         {
-            throw new ArgumentException("Existem categorias ou ingredientes repetidos.");
+            throw new ArgumentException(
+                "Existem ingredientes inválidos.");
         }
 
-        //5. Validar ingredientes
-        if (dto.Ingredients.Any(i => i.IngredientId <= 0 || !double.IsFinite(i.Quantity) || i.Quantity <= 0 || !Enum.IsDefined(i.Unit)))
+        // 5. Impedir ingredientes repetidos na mesma receita
+        var ingredientNames = dto.Ingredients
+            .Select(item => item.Name.Trim())
+            .ToList();
+
+        if (ingredientNames
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count() != ingredientNames.Count)
         {
-            throw new ArgumentException("Os ingredientes são inválidos.");
+            throw new ArgumentException(
+                "A receita contém ingredientes repetidos.");
         }
 
-        // 6. Validar passos e numeração
-        if (dto.Steps.Any(s =>
-            string.IsNullOrWhiteSpace(s.Title) ||
-            string.IsNullOrWhiteSpace(s.Description)) ||
-            !dto.Steps.Select(s => s.Order)
+        // 6. Impedir categorias repetidas
+        if (dto.CategoryIds.Any(id => id <= 0) ||
+            dto.CategoryIds.Distinct().Count() != dto.CategoryIds.Count)
+        {
+            throw new ArgumentException(
+                "As categorias são inválidas ou estão repetidas.");
+        }
+
+        // 7. Validar a numeração e o conteúdo dos passos
+        if (dto.Steps.Any(step =>
+            string.IsNullOrWhiteSpace(step.Title) ||
+            string.IsNullOrWhiteSpace(step.Description)) ||
+            !dto.Steps.Select(step => step.Order)
                 .OrderBy(order => order)
                 .SequenceEqual(Enumerable.Range(1, dto.Steps.Count)))
         {
@@ -84,7 +114,7 @@ public class RecipeService : IRecipeService
                 "Os passos devem estar preenchidos e numerados desde 1.");
         }
 
-        // 7. Criar a receita pendente
+        // 8. Criar a entidade Recipe a partir do DTO
         var recipe = new Recipe
         {
             Title = dto.Title.Trim(),
@@ -95,7 +125,7 @@ public class RecipeService : IRecipeService
             Status = Status.Pending
         };
 
-        // 8. Associar categorias existentes
+        // 9. Associar as categorias existentes
         foreach (var categoryId in dto.CategoryIds)
         {
             var category = _categoryRepository.GetById(categoryId)
@@ -105,22 +135,41 @@ public class RecipeService : IRecipeService
             recipe.Categories.Add(category);
         }
 
-        // 9. Associar ingredientes existentes
+        // 10. Consultar os ingredientes que já existem na BD
+        var existingIngredients = _ingredientRepository.GetAll();
+
         foreach (var item in dto.Ingredients)
         {
-            var ingredient = _ingredientRepository.GetById(item.IngredientId)
-                ?? throw new ArgumentException(
-                    $"O ingrediente {item.IngredientId} não existe.");
+            string name = item.Name.Trim();
 
+            // Procurar um ingrediente com o mesmo nome
+            var ingredient = existingIngredients.FirstOrDefault(
+                existing => string.Equals(
+                    existing.Title,
+                    name,
+                    StringComparison.OrdinalIgnoreCase));
+
+            // Criar o ingrediente se ainda não existir
+            if (ingredient == null)
+            {
+                ingredient = new Ingredient
+                {
+                    Title = name
+                };
+
+                existingIngredients.Add(ingredient);
+            }
+
+            // Associar o ingrediente à receita
             recipe.RecipeIngredients.Add(new RecipeIngredient
             {
-                IngredientId = ingredient.Id,
+                Ingredient = ingredient,
                 Quantity = item.Quantity,
                 Unit = item.Unit
             });
         }
 
-        // 10. Criar os passos de preparação
+        // 11. Criar os passos da receita
         foreach (var step in dto.Steps)
         {
             recipe.Steps.Add(new Step
@@ -131,12 +180,13 @@ public class RecipeService : IRecipeService
             });
         }
 
-        // 11. Preparar e guardar as alterações
+        // 12. Guardar a receita e os ingredientes novos
         _recipeRepository.Create(recipe);
         _unitOfWork.SaveChanges();
 
         return recipe.Id;
     }
+
 
 
     public List<Recipe> GetPending()

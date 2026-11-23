@@ -28,11 +28,15 @@ public class Repository<T> : IRepository<T> where T : class
         return _context.Set<T>().Find(id);
     }
 
-    public void Create(T entity)
-    {
-        _context.Set<T>().Add(entity);
-        _context.SaveChanges();
-    }
+    
+public void Create(T entity)
+{
+    // Adiciona a entidade ao DbContext
+    _context.Set<T>().Add(entity);
+
+    // O SaveChanges será chamado pelo UnitOfWork
+}
+
 
     public T Update(T entity)
     {

@@ -12,4 +12,8 @@ public interface IRecipeRepository : IRepository<Recipe>
 
     // Consulta receitas pendentes para análise do administrador
     List<Recipe> GetPending();
+
+    // Carrega a receita e as relações que podem ser editadas
+    Recipe? GetForRevisionApproval(int id);
+
 }

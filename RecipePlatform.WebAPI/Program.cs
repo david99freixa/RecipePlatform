@@ -2,6 +2,11 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using RecipePlatform.IoC;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using RecipePlatform.Data;
+using RecipePlatform.Domain.Entities;
+using RecipePlatform.WebAPI.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -66,6 +71,25 @@ builder.Services
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+
+using (var scope = app.Services.CreateScope())
+{
+    // Obter o DbContext e o serviço que protege passwords
+    var context = scope.ServiceProvider
+        .GetRequiredService<ApplicationContext>();
+
+    var passwordHasher = scope.ServiceProvider
+        .GetRequiredService<IPasswordHasher<User>>();
+
+    // Aplicar migrations pendentes à base de dados
+    await context.Database.MigrateAsync();
+
+    // Criar os dados iniciais sem duplicar os existentes
+    await RecipeSeed.InitializeAsync(
+        context, passwordHasher);
+}
+
 
 // Disponibiliza a descrição da API em desenvolvimento
 if (app.Environment.IsDevelopment())

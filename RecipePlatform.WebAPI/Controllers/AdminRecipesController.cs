@@ -11,10 +11,14 @@ namespace RecipePlatform.WebAPI.Controllers;
 public class AdminRecipesController : ControllerBase
 {
     private readonly IRecipeService _recipeService;
+    private readonly IRecipeRevisionService _revisionService;
 
-    public AdminRecipesController(IRecipeService recipeService)
+    public AdminRecipesController(
+        IRecipeService recipeService,
+        IRecipeRevisionService revisionService)
     {
         _recipeService = recipeService;
+        _revisionService = revisionService;
     }
 
     // GET: api/admin/recipes/pending
@@ -102,4 +106,98 @@ public class AdminRecipesController : ControllerBase
             Message = "Receita rejeitada com sucesso."
         });
     }
+
+
+    // GET: api/admin/recipes/revisions/pending
+    // Consultar as edições pendentes com os seus detalhes
+    [HttpGet("revisions/pending")]
+    public IActionResult GetPendingRevisions()
+    {
+        var revisions = _revisionService.GetPending();
+
+        // Mapping: transformar revisões em DTOs de resposta
+        var result = revisions.Select(revision =>
+            new RecipeRevisionReviewDto
+            {
+                RevisionId = revision.Id,
+                RecipeId = revision.RecipeId,
+
+                Title = revision.Title,
+                Description = revision.Description,
+                AuthorName = revision.Recipe.Author.Name,
+                DurationInMinutes = revision.DurationInMinutes,
+                Difficulty = revision.Difficulty.ToString(),
+
+                Categories = revision.Categories
+                    .Select(item => item.Category.Title)
+                    .ToList(),
+
+                Ingredients = revision.Ingredients
+                    .Select(item => new RecipeIngredientResponseDto
+                    {
+                        Name = item.Ingredient.Title,
+                        Quantity = item.Quantity,
+                        Unit = item.Unit.ToString()
+                    })
+                    .ToList(),
+
+                Steps = revision.Steps
+                    .OrderBy(step => step.Order)
+                    .Select(step => new RecipeStepResponseDto
+                    {
+                        Order = step.Order,
+                        Title = step.Title,
+                        Description = step.Description
+                    })
+                    .ToList()
+            }).ToList();
+
+        return Ok(result);
+    }
+
+    // POST: api/admin/recipes/revisions/1/approve
+    // Aprovar a nova versão de uma receita
+    [HttpPost("revisions/{revisionId:int}/approve")]
+    public IActionResult ApproveRevision(int revisionId)
+    {
+        bool approved = _revisionService.Approve(revisionId);
+
+        if (!approved)
+        {
+            return NotFound(new
+            {
+                Message = "Revisão pendente não encontrada."
+            });
+        }
+
+        return Ok(new
+        {
+            Message = "Edição aprovada e receita atualizada."
+        });
+    }
+
+    // POST: api/admin/recipes/revisions/1/reject
+    // Rejeitar a edição sem alterar a receita pública
+    [HttpPost("revisions/{revisionId:int}/reject")]
+    public IActionResult RejectRevision(
+        int revisionId,
+        [FromBody] RejectRecipeDto dto)
+    {
+        bool rejected = _revisionService.Reject(
+            revisionId, dto.Reason);
+
+        if (!rejected)
+        {
+            return NotFound(new
+            {
+                Message = "Revisão pendente não encontrada."
+            });
+        }
+
+        return Ok(new
+        {
+            Message = "Edição rejeitada. A receita original mantém-se."
+        });
+    }
+
 }
