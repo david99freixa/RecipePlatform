@@ -108,4 +108,74 @@ public class RecipeRepository : IRecipeRepository
             .SingleOrDefault();
     }
 
+
+    public List<Recipe> SearchApproved(
+        string? search,
+        string? ingredient,
+        int? categoryId,
+        Difficulty? difficulty,
+        int? maxDurationMinutes)
+    {
+        // Começar apenas pelas receitas aprovadas
+        var query = _context.Recipes
+            .AsNoTracking()
+            .Where(recipe => recipe.Status == Status.Approved);
+
+
+        // Pesquisar pelo título, ignorando acentos e maiúsculas
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            string text = search.Trim();
+
+            query = query.Where(recipe =>
+                EF.Functions.Collate(
+                    recipe.Title,
+                    "Latin1_General_100_CI_AI"
+                ).Contains(text));
+        }
+
+
+        // Pesquisar ingredientes sem distinguir acentos ou maiúsculas
+        if (!string.IsNullOrWhiteSpace(ingredient))
+        {
+            string ingredientText = ingredient.Trim();
+
+            query = query.Where(recipe =>
+                recipe.RecipeIngredients.Any(ri =>
+                    EF.Functions.Collate(
+                        ri.Ingredient.Title,
+                        "Latin1_General_100_CI_AI"
+                    ).Contains(ingredientText)));
+        }
+
+        // Filtrar pela categoria escolhida
+        if (categoryId.HasValue)
+        {
+            query = query.Where(recipe =>
+                recipe.Categories.Any(category =>
+                    category.Id == categoryId.Value));
+        }
+
+        // Filtrar pela dificuldade
+        if (difficulty.HasValue)
+        {
+            query = query.Where(recipe =>
+                recipe.Difficulty == difficulty.Value);
+        }
+
+        // Filtrar pela duração máxima
+        if (maxDurationMinutes.HasValue)
+        {
+            query = query.Where(recipe =>
+                recipe.DurationInMinutes <= maxDurationMinutes.Value);
+        }
+
+        // Executar a consulta e incluir os autores
+        return query
+            .Include(recipe => recipe.Author)
+            .OrderBy(recipe => recipe.Title)
+            .ToList();
+    }
+
+
 }

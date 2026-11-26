@@ -1,0 +1,8 @@
+/* Importa os estilos do Bootstrap */
+@import "bootstrap/dist/css/bootstrap.min.css";
+
+/* Define o aspeto geral da aplicação */
+body {
+    background-color: #f8f9fa;
+    color: #212529;
+}

@@ -364,4 +364,53 @@ public static class RecipeSeed
         // 5. Guardar tudo em conjunto
         await context.SaveChangesAsync();
     }
+
+
+    public static async Task SeedDemoUsersAsync(
+        ApplicationContext context,
+        IPasswordHasher<User> passwordHasher)
+    {
+        var demoAccounts = new[]
+        {
+        new
+        {
+            Name = "Administrador Demo",
+            Email = "admin.demo@recipeplatform.example",
+            Password = "AdminDemo2026!",
+            Role = Role.Admin
+        },
+        new
+        {
+            Name = "Utilizador Demo",
+            Email = "user.demo@recipeplatform.example",
+            Password = "UserDemo2026!",
+            Role = Role.User
+        }
+    };
+
+        foreach (var account in demoAccounts)
+        {
+            bool exists = await context.Users.AnyAsync(
+                user => user.Email == account.Email);
+
+            if (exists)
+                continue;
+
+            var user = new User
+            {
+                Name = account.Name,
+                Email = account.Email,
+                Role = account.Role,
+                IsBlocked = false
+            };
+
+            user.PasswordHash = passwordHasher.HashPassword(
+                user, account.Password);
+
+            context.Users.Add(user);
+        }
+
+        await context.SaveChangesAsync();
+    }
+
 }

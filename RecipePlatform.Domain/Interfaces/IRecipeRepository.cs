@@ -1,4 +1,5 @@
 ﻿using RecipePlatform.Domain.Entities;
+using RecipePlatform.Domain.Enums;
 
 namespace RecipePlatform.Domain.Interfaces;
 
@@ -16,4 +17,12 @@ public interface IRecipeRepository : IRepository<Recipe>
     // Carrega a receita e as relações que podem ser editadas
     Recipe? GetForRevisionApproval(int id);
 
+
+    // Pesquisar receitas aprovadas usando filtros opcionais
+    List<Recipe> SearchApproved(
+        string? search,
+        string? ingredient,
+        int? categoryId,
+        Difficulty? difficulty,
+        int? maxDurationMinutes);
 }

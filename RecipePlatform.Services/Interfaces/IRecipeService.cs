@@ -20,6 +20,13 @@ public interface IRecipeService
     // Rejeita uma receita pendente
     bool RejectRecipe(int id, string? reason);
 
+
+    // Pesquisar receitas através dos filtros recebidos
+    List<Recipe> SearchApproved(RecipeSearchDto filters);
+
+    // Obter as categorias disponíveis para o Angular
+    List<Category> GetCategories();
+
 }
 
 

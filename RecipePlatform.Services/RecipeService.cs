@@ -242,5 +242,49 @@ public class RecipeService : IRecipeService
         return true;
     }
 
+
+    public List<Recipe> SearchApproved(RecipeSearchDto filters)
+    {
+        // Validar os valores recebidos da API
+        if (filters.CategoryId is <= 0 ||
+            filters.MaxDurationMinutes is <= 0)
+        {
+            throw new ArgumentException(
+                "A categoria e a duração devem ser positivas.");
+        }
+
+        if (filters.Difficulty.HasValue &&
+            !Enum.IsDefined(filters.Difficulty.Value))
+        {
+            throw new ArgumentException(
+                "A dificuldade indicada é inválida.");
+        }
+
+        // Evitar textos de pesquisa demasiado longos
+        if (filters.Search?.Length > 100 ||
+            filters.Ingredient?.Length > 100)
+        {
+            throw new ArgumentException(
+                "O texto de pesquisa é demasiado longo.");
+        }
+
+        // Pedir ao Repository as receitas que cumprem os filtros
+        return _recipeRepository.SearchApproved(
+            filters.Search,
+            filters.Ingredient,
+            filters.CategoryId,
+            filters.Difficulty,
+            filters.MaxDurationMinutes);
+    }
+
+    public List<Category> GetCategories()
+    {
+        // Devolver as categorias para os filtros do Angular
+        return _categoryRepository.GetAll()
+            .OrderBy(category => category.Title)
+            .ToList();
+    }
+
+
 }
 

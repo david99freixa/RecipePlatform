@@ -70,6 +70,19 @@ builder.Services
 // Ativa as regras de autorização dos endpoints
 builder.Services.AddAuthorization();
 
+
+// Permitir que o Angular comunique com a WebAPI
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Angular", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+
 var app = builder.Build();
 
 
@@ -88,6 +101,14 @@ using (var scope = app.Services.CreateScope())
     // Criar os dados iniciais sem duplicar os existentes
     await RecipeSeed.InitializeAsync(
         context, passwordHasher);
+
+    // Criar contas de demonstração apenas em desenvolvimento
+    if (app.Environment.IsDevelopment())
+    {
+        await RecipeSeed.SeedDemoUsersAsync(
+            context, passwordHasher);
+    }
+
 }
 
 
@@ -98,6 +119,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Identificar as rotas
+app.UseRouting();
+
+// Permitir pedidos vindos do Angular
+app.UseCors("Angular");
 
 // Identifica o utilizador através do token
 app.UseAuthentication();

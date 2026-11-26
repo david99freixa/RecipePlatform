@@ -1,0 +1,107 @@
+<div class="container py-5">
+
+  <!-- Voltar à listagem -->
+  <a routerLink="/" class="btn btn-outline-secondary mb-4">
+    Voltar às receitas
+  </a>
+
+  @if (loading()) {
+    <p>A carregar receita...</p>
+  }
+  @else if (error()) {
+    <div class="alert alert-danger">
+      {{ error() }}
+    </div>
+  }
+  @else if (recipe(); as item) {
+
+    <!-- Informações principais -->
+    <h1>{{ item.title }}</h1>
+
+    <p class="text-muted">
+      Receita de {{ item.authorName }}
+    </p>
+
+    <p>{{ item.description }}</p>
+
+    <div class="d-flex gap-2 flex-wrap mb-4">
+      <span class="badge text-bg-secondary">
+        {{ item.durationInMinutes }} minutos
+      </span>
+
+      <span class="badge text-bg-secondary">
+        {{ formatDifficulty(item.difficulty) }}
+      </span>
+    </div>
+
+    <!-- Categorias -->
+    <h3>Categorias</h3>
+
+    <div class="d-flex gap-2 flex-wrap mb-4">
+      @for (category of item.categories; track category) {
+        <span class="badge text-bg-light border">
+          {{ category }}
+        </span>
+      }
+    </div>
+
+    <!-- Ingredientes -->
+    <h3>Ingredientes</h3>
+
+    <ul class="list-group mb-4">
+      @for (ingredient of item.ingredients; track ingredient.name) {
+        <li class="list-group-item">
+        {{ formatIngredient(ingredient) }}
+        </li>      }
+    </ul>
+
+    <!-- Passos -->
+    <h3>Modo de preparação</h3>
+
+    <ol class="list-group list-group-numbered mb-4">
+      @for (step of item.steps; track step.order) {
+        <li class="list-group-item">
+          <strong>{{ step.title }}</strong>
+          <p class="mb-0">{{ step.description }}</p>
+        </li>
+      }
+    </ol>
+
+    <!-- Avaliações -->
+    <h3>Avaliações</h3>
+
+    @if (item.averageRating !== null) {
+      <p>
+        Média:
+        <strong>
+          {{ item.averageRating | number:'1.1-1' }} / 5
+        </strong>
+        ({{ item.ratingCount }} avaliações)
+      </p>
+    } @else {
+      <p>Esta receita ainda não tem avaliações.</p>
+    }
+
+    <!-- Comentários -->
+    <h3>Comentários</h3>
+
+    @for (comment of item.comments; track $index) {
+      <div class="card mb-3">
+        <div class="card-body">
+          <strong>{{ comment.authorName }}</strong>
+
+          <small class="text-muted ms-2">
+            {{ comment.createdAt | date:'dd/MM/yyyy' }}
+          </small>
+
+          <p class="mb-0 mt-2">
+            {{ comment.text }}
+          </p>
+        </div>
+      </div>
+    } @empty {
+      <p>Ainda não existem comentários.</p>
+    }
+  }
+
+</div>

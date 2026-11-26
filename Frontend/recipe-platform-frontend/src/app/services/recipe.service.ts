@@ -1,0 +1,79 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { RecipeDetail } from '../models/recipe-detail';
+import { HttpParams } from '@angular/common/http';
+import { RecipeFilter } from '../models/recipe-filter';
+import { RecipeCategory } from '../models/recipe-category';
+import { RecipeSummary } from '../models/recipe-summary';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class RecipeService {
+
+  // Receber o HttpClient através de Dependency Injection
+  private readonly http = inject(HttpClient);
+
+  // Endereço da nossa WebAPI
+  private readonly apiUrl =
+    'https://localhost:7068/api/recipes';
+
+  // Consultar todas as receitas aprovadas
+  getApproved(): Observable<RecipeSummary[]> {
+    return this.http.get<RecipeSummary[]>(this.apiUrl);
+  }
+
+  // Obter os detalhes de uma receita pelo ID
+  getById(id: number): Observable<RecipeDetail> {
+  return this.http.get<RecipeDetail>(
+    `${this.apiUrl}/${id}`
+  );
+  }
+
+
+  // Consultar as categorias disponíveis
+  getCategories(): Observable<RecipeCategory[]> {
+  return this.http.get<RecipeCategory[]>(
+    `${this.apiUrl}/categories`
+  );
+  }
+
+  // Pesquisar receitas com filtros opcionais
+  searchRecipes(filters: RecipeFilter): Observable<RecipeSummary[]> {
+
+  // Preparar os parâmetros da URL
+  let params = new HttpParams();
+
+  if (filters.search?.trim()) {
+    params = params.set('search', filters.search.trim());
+  }
+
+  if (filters.ingredient?.trim()) {
+    params = params.set('ingredient', filters.ingredient.trim());
+  }
+
+  if (filters.categoryId != null) {
+    params = params.set('categoryId', filters.categoryId);
+  }
+
+  if (filters.difficulty) {
+    params = params.set('difficulty', filters.difficulty);
+  }
+
+  if (filters.maxDurationMinutes != null &&
+      filters.maxDurationMinutes > 0) {
+    params = params.set(
+      'maxDurationMinutes',
+      filters.maxDurationMinutes
+    );
+  }
+
+  // Executar o GET com os filtros
+  return this.http.get<RecipeSummary[]>(
+    this.apiUrl,
+    { params }
+  );
+  }
+
+}

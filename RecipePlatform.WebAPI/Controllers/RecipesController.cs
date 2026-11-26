@@ -18,21 +18,52 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
     }
 
     [HttpGet]
-    public ActionResult<List<RecipeSummaryDto>> GetApprovedRecipes() // Serve para obter a lista de receitas aprovadas
+    public ActionResult<List<RecipeSummaryDto>> GetApprovedRecipes(
+        [FromQuery] RecipeSearchDto filters)
     {
-        var recipes = _recipeService.GetApproved();
-
-        var result = recipes.Select(r => new RecipeSummaryDto
+        try
         {
-            Id = r.Id,
-            Title = r.Title,
-            AuthorName = r.Author.Name,
-            DurationInMinutes = r.DurationInMinutes,
-            Difficulty = r.Difficulty.ToString()
+            // Enviar os filtros recebidos para o Service
+            var recipes = _recipeService.SearchApproved(filters);
+
+            // Mapping: transformar as receitas em DTOs
+            var result = recipes.Select(recipe =>
+                new RecipeSummaryDto
+                {
+                    Id = recipe.Id,
+                    Title = recipe.Title,
+                    AuthorName = recipe.Author.Name,
+                    DurationInMinutes = recipe.DurationInMinutes,
+                    Difficulty = recipe.Difficulty.ToString()
+                }).ToList();
+
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            // Devolver 400 se os filtros forem inválidos
+            return BadRequest(new { Message = ex.Message });
+        }
+    }
+
+
+    // GET: api/recipes/categories
+    // Devolve as categorias para os filtros do Angular
+    [HttpGet("categories")]
+    public IActionResult GetCategories()
+    {
+        var categories = _recipeService.GetCategories();
+
+        // Devolver apenas o ID e o nome
+        var result = categories.Select(category => new
+        {
+            category.Id,
+            Name = category.Title
         }).ToList();
 
         return Ok(result);
     }
+
 
     [HttpGet("{id:int}")]
     public ActionResult<RecipeDetailsDto> GetById(int id)
