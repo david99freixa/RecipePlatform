@@ -1,0 +1,254 @@
+<div class="container py-5">
+
+  <h1 class="mb-3">Criar receita</h1>
+
+  @if (!auth.currentUser()) {
+
+    <div class="alert alert-warning">
+      Precisas de fazer Login para partilhar uma receita.
+    </div>
+
+    <a routerLink="/login" class="btn btn-primary">
+      Login
+    </a>
+
+  } @else if (submittedId() !== null) {
+
+    <div class="alert alert-success">
+      <h4>Receita submetida com sucesso!</h4>
+
+      <p>
+        A receita foi enviada para aprovação.
+        Ficará pública quando um administrador a aprovar.
+      </p>
+    </div>
+
+    <a routerLink="/" class="btn btn-primary">
+      Voltar às receitas
+    </a>
+
+  } @else {
+
+    <p class="text-muted">
+      Preenche os dados e envia a receita para aprovação.
+    </p>
+
+    @if (error()) {
+      <div class="alert alert-danger">
+        {{ error() }}
+      </div>
+    }
+
+    <form #recipeForm="ngForm" (ngSubmit)="submitRecipe()">
+
+      <div class="card card-body mb-4">
+        <h4>Informações da receita</h4>
+
+        <div class="mb-3">
+          <label class="form-label">Título</label>
+          <input
+            class="form-control"
+            name="title"
+            [(ngModel)]="title"
+            required
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Descrição</label>
+          <textarea
+            class="form-control"
+            name="description"
+            [(ngModel)]="description"
+            rows="3"
+            required
+          ></textarea>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Duração (minutos)</label>
+            <input
+              type="number"
+              class="form-control"
+              name="duration"
+              [(ngModel)]="durationInMinutes"
+              min="1"
+              required
+            />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Dificuldade</label>
+            <select
+              class="form-select"
+              name="difficulty"
+              [(ngModel)]="difficulty"
+            >
+              <option [ngValue]="0">Fácil</option>
+              <option [ngValue]="1">Média</option>
+              <option [ngValue]="2">Difícil</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-body mb-4">
+        <h4>Categorias</h4>
+        <p class="text-muted">
+          Seleciona pelo menos uma categoria.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+          @for (category of categories(); track category.id) {
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="categoryIds.includes(category.id)"
+              [class.btn-outline-primary]="!categoryIds.includes(category.id)"
+              (click)="toggleCategory(category.id)"
+            >
+              {{ category.name }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="card card-body mb-4">
+        <h4>Ingredientes</h4>
+
+        @for (ingredient of ingredients; track $index; let i = $index) {
+          <div class="row g-2 mb-3">
+
+            <div class="col-md-5">
+              <label class="form-label">Ingrediente</label>
+              <input
+                class="form-control"
+                name="ingredientName{{i}}"
+                [(ngModel)]="ingredient.name"
+                placeholder="Ex.: Farinha"
+                required
+              />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Quantidade</label>
+              <input
+                type="number"
+                class="form-control"
+                name="ingredientQuantity{{i}}"
+                [(ngModel)]="ingredient.quantity"
+                min="0.01"
+                step="any"
+                required
+              />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Unidade</label>
+              <select
+                class="form-select"
+                name="ingredientUnit{{i}}"
+                [(ngModel)]="ingredient.unit"
+              >
+                @for (unit of units; track unit.value) {
+                  <option [ngValue]="unit.value">
+                    {{ unit.label }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="col-md-1 d-flex align-items-end">
+              <button
+                type="button"
+                class="btn btn-outline-danger"
+                [disabled]="ingredients.length === 1"
+                (click)="removeIngredient(i)"
+                aria-label="Remover ingrediente"
+              >
+                ×
+              </button>
+            </div>
+
+          </div>
+        }
+
+        <button
+          type="button"
+          class="btn btn-outline-primary align-self-start"
+          (click)="addIngredient()"
+        >
+          + Adicionar ingrediente
+        </button>
+      </div>
+
+      <div class="card card-body mb-4">
+        <h4>Passos de preparação</h4>
+
+        @for (step of steps; track $index; let i = $index) {
+          <div class="border rounded p-3 mb-3">
+
+            <div class="d-flex justify-content-between mb-3">
+              <strong>Passo {{ i + 1 }}</strong>
+
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                [disabled]="steps.length === 1"
+                (click)="removeStep(i)"
+              >
+                Remover
+              </button>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Título do passo</label>
+              <input
+                class="form-control"
+                name="stepTitle{{i}}"
+                [(ngModel)]="step.title"
+                placeholder="Ex.: Preparar o refogado"
+                required
+              />
+            </div>
+
+            <div>
+              <label class="form-label">Instruções</label>
+              <textarea
+                class="form-control"
+                name="stepDescription{{i}}"
+                [(ngModel)]="step.description"
+                rows="3"
+                required
+              ></textarea>
+            </div>
+
+          </div>
+        }
+
+        <button
+          type="button"
+          class="btn btn-outline-primary align-self-start"
+          (click)="addStep()"
+        >
+          + Adicionar passo
+        </button>
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn-primary btn-lg"
+        [disabled]="recipeForm.invalid || loading()"
+      >
+        @if (loading()) {
+          A enviar...
+        } @else {
+          Submeter receita
+        }
+      </button>
+
+    </form>
+  }
+
+</div>

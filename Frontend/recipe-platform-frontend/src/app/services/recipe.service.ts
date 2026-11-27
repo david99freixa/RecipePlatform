@@ -6,6 +6,7 @@ import { HttpParams } from '@angular/common/http';
 import { RecipeFilter } from '../models/recipe-filter';
 import { RecipeCategory } from '../models/recipe-category';
 import { RecipeSummary } from '../models/recipe-summary';
+import { SubmitRecipe, SubmitRecipeResponse } from '../models/submit-recipe';
 
 @Injectable({
   providedIn: 'root'
@@ -75,5 +76,14 @@ export class RecipeService {
     { params }
   );
   }
+
+  // Enviar uma receita para aprovação
+  submitRecipe(data: SubmitRecipe): Observable<SubmitRecipeResponse> {
+  return this.http.post<SubmitRecipeResponse>(
+    this.apiUrl,
+    data
+  );
+  }
+
 
 }

@@ -1,0 +1,159 @@
+<div class="container py-5">
+  <h1 class="mb-2">Administração de receitas</h1>
+
+  <p class="text-muted mb-4">Analisa as receitas submetidas pelos utilizadores.</p>
+
+  <!-- Acesso apenas a administradores -->
+  @if (auth.currentUser()?.role !== 'Admin') {
+    <div class="alert alert-warning">Esta página está reservada aos administradores.</div>
+
+    <a routerLink="/" class="btn btn-primary"> Voltar às receitas </a>
+  } @else {
+    <!-- Mensagens de resultado -->
+    @if (success()) {
+      <div class="alert alert-success">
+        {{ success() }}
+      </div>
+    }
+
+    @if (error()) {
+      <div class="alert alert-danger">
+        {{ error() }}
+      </div>
+    }
+
+    @if (loading()) {
+      <p>A carregar receitas pendentes...</p>
+    } @else if (pending().length === 0) {
+      <div class="alert alert-info">Não existem receitas pendentes de aprovação.</div>
+    } @else {
+      <h5 class="mb-4">Receitas pendentes: {{ pending().length }}</h5>
+
+      <!-- Apresentar cada receita pendente -->
+      @for (recipe of pending(); track recipe.id) {
+        <div class="card shadow-sm mb-4">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <h3 class="card-title mb-0">
+                {{ recipe.title }}
+              </h3>
+
+              <span class="badge bg-warning text-dark"> Pendente </span>
+            </div>
+
+            <p class="text-muted">Autor: {{ recipe.authorName }}</p>
+
+            <p>{{ recipe.description }}</p>
+
+            <p>
+              <strong>Duração:</strong>
+              {{ recipe.durationInMinutes }} minutos
+            </p>
+
+            <p>
+              <strong>Dificuldade:</strong>
+              {{ formatDifficulty(recipe.difficulty) }}
+            </p>
+
+            <p>
+              <strong>Categorias:</strong>
+              {{ recipe.categories.join(', ') }}
+            </p>
+
+            <hr />
+
+            <!-- Ingredientes -->
+            <h5>Ingredientes</h5>
+
+            <ul class="list-group mb-4">
+              @for (ingredient of recipe.ingredients; track $index) {
+                <li class="list-group-item">
+                  {{ formatIngredient(ingredient) }}
+                </li>
+              }
+            </ul>
+
+            <!-- Passos de preparação -->
+            <h5>Passos de preparação</h5>
+
+            @for (step of recipe.steps; track $index) {
+              <div class="mb-3">
+                <h6>{{ step.order }}. {{ step.title }}</h6>
+
+                <p>{{ step.description }}</p>
+              </div>
+            }
+
+            <hr />
+
+            <!-- Botões de aprovação e rejeição -->
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-success"
+                [disabled]="approvingId() !== null || rejectingId() !== null"
+                (click)="approveRecipe(recipe.id)"
+              >
+                @if (approvingId() === recipe.id) {
+                  A aprovar...
+                } @else {
+                  Aprovar receita
+                }
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline-danger"
+                [disabled]="approvingId() !== null || rejectingId() !== null"
+                (click)="openRejectForm(recipe.id)"
+              >
+                Rejeitar receita
+              </button>
+            </div>
+
+            <!-- Formulário de rejeição -->
+            @if (rejectFormId() === recipe.id) {
+              <div class="border rounded p-3 mt-3">
+                <h5>Motivo da rejeição</h5>
+
+                <p class="text-muted">Explica ao autor porque é que a receita foi rejeitada.</p>
+
+                <textarea
+                  class="form-control mb-3"
+                  rows="3"
+                  name="rejectReason"
+                  [(ngModel)]="rejectReason"
+                  placeholder="Ex.: Os passos de preparação precisam de mais detalhes."
+                ></textarea>
+
+                <div class="d-flex gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    [disabled]="!rejectReason.trim() || rejectingId() !== null"
+                    (click)="rejectRecipe(recipe.id)"
+                  >
+                    @if (rejectingId() === recipe.id) {
+                      A rejeitar...
+                    } @else {
+                      Confirmar rejeição
+                    }
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    [disabled]="rejectingId() !== null"
+                    (click)="cancelReject()"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

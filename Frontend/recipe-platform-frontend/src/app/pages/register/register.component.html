@@ -1,0 +1,145 @@
+<div class="container py-5">
+
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-5">
+
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+          <h2 class="mb-2">Criar conta</h2>
+
+          <p class="text-muted mb-4">
+            Junta-te à comunidade RecipePlatform.
+          </p>
+
+          @if (success()) {
+
+            <div class="alert alert-success">
+              Conta criada com sucesso!
+            </div>
+
+            <p>
+              Já podes iniciar sessão com os teus dados.
+            </p>
+
+            <a
+              routerLink="/login"
+              class="btn btn-primary w-100"
+            >
+              Ir para o Login
+            </a>
+
+          } @else {
+
+            @if (error()) {
+              <div class="alert alert-danger">
+                {{ error() }}
+              </div>
+            }
+
+            <form
+              #registerForm="ngForm"
+              (ngSubmit)="onSubmit()"
+            >
+
+              <!-- Nome -->
+              <div class="mb-3">
+                <label for="name" class="form-label">
+                  Nome
+                </label>
+
+                <input
+                  id="name"
+                  type="text"
+                  class="form-control"
+                  name="name"
+                  [(ngModel)]="name"
+                  maxlength="100"
+                  required
+                />
+              </div>
+
+              <!-- Email -->
+              <div class="mb-3">
+                <label for="email" class="form-label">
+                  Email
+                </label>
+
+                <input
+                  id="email"
+                  type="email"
+                  class="form-control"
+                  name="email"
+                  [(ngModel)]="email"
+                  maxlength="256"
+                  required
+                  email
+                />
+              </div>
+
+              <!-- Palavra-passe -->
+              <div class="mb-3">
+                <label for="password" class="form-label">
+                  Palavra-passe
+                </label>
+
+                <input
+                  id="password"
+                  type="password"
+                  class="form-control"
+                  name="password"
+                  [(ngModel)]="password"
+                  minlength="8"
+                  maxlength="128"
+                  required
+                />
+
+                <small class="text-muted">
+                  Entre 8 e 128 caracteres.
+                </small>
+              </div>
+
+              <!-- Confirmar palavra-passe -->
+              <div class="mb-3">
+                <label for="confirmPassword" class="form-label">
+                  Confirmar palavra-passe
+                </label>
+
+                <input
+                  id="confirmPassword"
+                  type="password"
+                  class="form-control"
+                  name="confirmPassword"
+                  [(ngModel)]="confirmPassword"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary w-100"
+                [disabled]="registerForm.invalid || loading()"
+              >
+                @if (loading()) {
+                  A criar conta...
+                } @else {
+                  Sign Up
+                }
+              </button>
+
+            </form>
+
+            <p class="text-center mt-3 mb-0">
+              Já tens conta?
+              <a routerLink="/login">Fazer Login</a>
+            </p>
+
+          }
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

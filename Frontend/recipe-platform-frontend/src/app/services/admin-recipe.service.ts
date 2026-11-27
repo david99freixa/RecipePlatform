@@ -1,0 +1,41 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+import { PendingRecipe } from '../models/pending-recipe';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AdminRecipeService {
+
+  private readonly http = inject(HttpClient);
+
+  private readonly apiUrl =
+    'https://localhost:7068/api/admin/recipes';
+
+  // Consultar as receitas pendentes
+  getPending(): Observable<PendingRecipe[]> {
+    return this.http.get<PendingRecipe[]>(
+      `${this.apiUrl}/pending`
+    );
+  }
+
+  // Aprovar uma receita pelo seu ID
+  approve(id: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+      `${this.apiUrl}/${id}/approve`,
+      {}
+      );
+    }
+
+
+    // Rejeitar uma receita, indicando o motivo
+    reject(id: number, reason: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
+        `${this.apiUrl}/${id}/reject`,
+        { reason }
+        );
+    }
+
+}
