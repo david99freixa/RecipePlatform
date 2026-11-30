@@ -285,6 +285,28 @@ public class RecipeService : IRecipeService
             .ToList();
     }
 
+    // Obter todas as receitas criadas por um utilizador
+    public List<Recipe> GetMyRecipes(int authorId)
+    {
+        return _recipeRepository
+            .GetByAuthorId(authorId)
+            .OrderByDescending(recipe => recipe.Id)
+            .ToList();
+    }
+
+
+    // Obter os detalhes de uma receita do próprio autor
+    public Recipe? GetMyRecipeByIdWithDetails(int recipeId, int authorId)
+    {
+        if (recipeId <= 0 || authorId <= 0)
+        {
+            return null;
+        }
+
+        return _recipeRepository.GetByAuthorIdWithDetails(
+            recipeId, authorId);
+    }
+
 
 }
 

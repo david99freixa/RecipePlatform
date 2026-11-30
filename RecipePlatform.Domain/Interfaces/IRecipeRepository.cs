@@ -25,4 +25,9 @@ public interface IRecipeRepository : IRepository<Recipe>
         int? categoryId,
         Difficulty? difficulty,
         int? maxDurationMinutes);
+
+
+    // Consultar os detalhes de uma receita do próprio autor
+    Recipe? GetByAuthorIdWithDetails(int recipeId, int authorId);
+
 }

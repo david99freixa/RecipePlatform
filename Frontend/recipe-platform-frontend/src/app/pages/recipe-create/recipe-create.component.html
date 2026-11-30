@@ -1,36 +1,64 @@
 <div class="container py-5">
+  <h1 class="mb-3">
+    {{
+      !editMode()
+        ? 'Criar receita'
+        : originalStatus() === 'Rejected'
+          ? 'Corrigir receita'
+          : 'Editar receita'
+    }}
+  </h1>
 
-  <h1 class="mb-3">Criar receita</h1>
-
+  <!-- Utilizador sem sessão -->
   @if (!auth.currentUser()) {
+    <div class="alert alert-warning">Precisas de fazer Login para partilhar uma receita.</div>
 
-    <div class="alert alert-warning">
-      Precisas de fazer Login para partilhar uma receita.
+    <a routerLink="/login" class="btn btn-primary"> Login </a>
+  } @else if (editMode() && loadingEdit()) {
+    <!-- Carregamento dos dados para edição -->
+    <p>A carregar os dados da receita...</p>
+  } @else if (editMode() && !editReady()) {
+    <!-- Erro ao carregar a receita para edição -->
+    <div class="alert alert-danger">
+      {{ error() || 'Não foi possível editar esta receita.' }}
     </div>
 
-    <a routerLink="/login" class="btn btn-primary">
-      Login
-    </a>
-
+    <a routerLink="/my-recipes" class="btn btn-outline-primary"> Voltar às minhas receitas </a>
   } @else if (submittedId() !== null) {
-
+    <!-- Mensagem de sucesso -->
     <div class="alert alert-success">
-      <h4>Receita submetida com sucesso!</h4>
+      @if (editMode()) {
+        <h4>Alterações submetidas com sucesso!</h4>
 
-      <p>
-        A receita foi enviada para aprovação.
-        Ficará pública quando um administrador a aprovar.
-      </p>
+        @if (originalStatus() === 'Rejected') {
+          <p>
+            A receita corrigida foi enviada para aprovação. Ficará pública quando um administrador
+            aprovar as alterações.
+          </p>
+        } @else {
+          <p>
+            A nova versão foi enviada para aprovação. A receita atual continuará pública até um
+            administrador aprovar as alterações.
+          </p>
+        }
+      } @else {
+        <h4>Receita submetida com sucesso!</h4>
+
+        <p>
+          A receita foi enviada para aprovação. Ficará pública quando um administrador a aprovar.
+        </p>
+      }
     </div>
 
-    <a routerLink="/" class="btn btn-primary">
-      Voltar às receitas
-    </a>
-
+    <a routerLink="/my-recipes" class="btn btn-primary"> Voltar às minhas receitas </a>
   } @else {
-
+    <!-- Texto de ajuda -->
     <p class="text-muted">
-      Preenche os dados e envia a receita para aprovação.
+      @if (editMode()) {
+        Altera os dados da receita e envia a nova versão para aprovação.
+      } @else {
+        Preenche os dados e envia a receita para aprovação.
+      }
     </p>
 
     @if (error()) {
@@ -40,22 +68,19 @@
     }
 
     <form #recipeForm="ngForm" (ngSubmit)="submitRecipe()">
-
+      <!-- Informações principais -->
       <div class="card card-body mb-4">
         <h4>Informações da receita</h4>
 
         <div class="mb-3">
           <label class="form-label">Título</label>
-          <input
-            class="form-control"
-            name="title"
-            [(ngModel)]="title"
-            required
-          />
+
+          <input class="form-control" name="title" [(ngModel)]="title" required />
         </div>
 
         <div class="mb-3">
           <label class="form-label">Descrição</label>
+
           <textarea
             class="form-control"
             name="description"
@@ -68,6 +93,7 @@
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label">Duração (minutos)</label>
+
             <input
               type="number"
               class="form-control"
@@ -80,11 +106,8 @@
 
           <div class="col-md-6">
             <label class="form-label">Dificuldade</label>
-            <select
-              class="form-select"
-              name="difficulty"
-              [(ngModel)]="difficulty"
-            >
+
+            <select class="form-select" name="difficulty" [(ngModel)]="difficulty">
               <option [ngValue]="0">Fácil</option>
               <option [ngValue]="1">Média</option>
               <option [ngValue]="2">Difícil</option>
@@ -93,11 +116,11 @@
         </div>
       </div>
 
+      <!-- Categorias -->
       <div class="card card-body mb-4">
         <h4>Categorias</h4>
-        <p class="text-muted">
-          Seleciona pelo menos uma categoria.
-        </p>
+
+        <p class="text-muted">Seleciona pelo menos uma categoria.</p>
 
         <div class="d-flex flex-wrap gap-2">
           @for (category of categories(); track category.id) {
@@ -114,17 +137,18 @@
         </div>
       </div>
 
+      <!-- Ingredientes -->
       <div class="card card-body mb-4">
         <h4>Ingredientes</h4>
 
         @for (ingredient of ingredients; track $index; let i = $index) {
           <div class="row g-2 mb-3">
-
             <div class="col-md-5">
               <label class="form-label">Ingrediente</label>
+
               <input
                 class="form-control"
-                name="ingredientName{{i}}"
+                name="ingredientName{{ i }}"
                 [(ngModel)]="ingredient.name"
                 placeholder="Ex.: Farinha"
                 required
@@ -133,10 +157,11 @@
 
             <div class="col-md-3">
               <label class="form-label">Quantidade</label>
+
               <input
                 type="number"
                 class="form-control"
-                name="ingredientQuantity{{i}}"
+                name="ingredientQuantity{{ i }}"
                 [(ngModel)]="ingredient.quantity"
                 min="0.01"
                 step="any"
@@ -146,9 +171,10 @@
 
             <div class="col-md-3">
               <label class="form-label">Unidade</label>
+
               <select
                 class="form-select"
-                name="ingredientUnit{{i}}"
+                name="ingredientUnit{{ i }}"
                 [(ngModel)]="ingredient.unit"
               >
                 @for (unit of units; track unit.value) {
@@ -170,7 +196,6 @@
                 ×
               </button>
             </div>
-
           </div>
         }
 
@@ -183,12 +208,12 @@
         </button>
       </div>
 
+      <!-- Passos de preparação -->
       <div class="card card-body mb-4">
         <h4>Passos de preparação</h4>
 
         @for (step of steps; track $index; let i = $index) {
           <div class="border rounded p-3 mb-3">
-
             <div class="d-flex justify-content-between mb-3">
               <strong>Passo {{ i + 1 }}</strong>
 
@@ -204,9 +229,10 @@
 
             <div class="mb-3">
               <label class="form-label">Título do passo</label>
+
               <input
                 class="form-control"
-                name="stepTitle{{i}}"
+                name="stepTitle{{ i }}"
                 [(ngModel)]="step.title"
                 placeholder="Ex.: Preparar o refogado"
                 required
@@ -215,27 +241,24 @@
 
             <div>
               <label class="form-label">Instruções</label>
+
               <textarea
                 class="form-control"
-                name="stepDescription{{i}}"
+                name="stepDescription{{ i }}"
                 [(ngModel)]="step.description"
                 rows="3"
                 required
               ></textarea>
             </div>
-
           </div>
         }
 
-        <button
-          type="button"
-          class="btn btn-outline-primary align-self-start"
-          (click)="addStep()"
-        >
+        <button type="button" class="btn btn-outline-primary align-self-start" (click)="addStep()">
           + Adicionar passo
         </button>
       </div>
 
+      <!-- Botão de submissão -->
       <button
         type="submit"
         class="btn btn-primary btn-lg"
@@ -243,12 +266,12 @@
       >
         @if (loading()) {
           A enviar...
+        } @else if (editMode()) {
+          Submeter alterações
         } @else {
           Submeter receita
         }
       </button>
-
     </form>
   }
-
 </div>

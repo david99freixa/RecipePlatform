@@ -178,4 +178,26 @@ public class RecipeRepository : IRecipeRepository
     }
 
 
+    // Carregar uma receita do autor, incluindo os seus detalhes
+    public Recipe? GetByAuthorIdWithDetails(int recipeId, int authorId)
+    {
+        return _context.Recipes
+            .Where(recipe =>
+                recipe.Id == recipeId &&
+                recipe.AuthorId == authorId)
+            .Include(recipe => recipe.Author)
+            .Include(recipe => recipe.Categories)
+            .Include(recipe => recipe.RecipeIngredients)
+                .ThenInclude(item => item.Ingredient)
+            .Include(recipe => recipe.Steps)
+            .Include(recipe => recipe.Comments)
+                .ThenInclude(comment => comment.User)
+            .Include(recipe => recipe.Ratings)
+            .AsSplitQuery()
+            .AsNoTracking()
+            .SingleOrDefault();
+    }
+
+
+
 }

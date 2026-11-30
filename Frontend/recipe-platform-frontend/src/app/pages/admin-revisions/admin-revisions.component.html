@@ -1,0 +1,157 @@
+<div class="container py-5">
+  <h1 class="mb-2">Revisões pendentes</h1>
+
+  <p class="text-muted mb-4">Analisa as alterações propostas pelos autores das receitas.</p>
+
+  <a routerLink="/admin/recipes" class="btn btn-outline-secondary mb-4"> Voltar à administração </a>
+
+  @if (auth.currentUser()?.role !== 'Admin') {
+    <div class="alert alert-warning">Esta página está reservada aos administradores.</div>
+  } @else {
+    @if (success()) {
+      <div class="alert alert-success">
+        {{ success() }}
+      </div>
+    }
+
+    @if (error()) {
+      <div class="alert alert-danger">
+        {{ error() }}
+      </div>
+    }
+
+    @if (loading()) {
+      <p>A carregar revisões...</p>
+    } @else if (revisions().length === 0) {
+      <div class="alert alert-info">Não existem revisões pendentes de aprovação.</div>
+    } @else {
+      <h5 class="mb-4">Revisões pendentes: {{ revisions().length }}</h5>
+
+      @for (revision of revisions(); track revision.revisionId) {
+        <div class="card shadow-sm mb-4">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <h3 class="card-title mb-0">
+                {{ revision.title }}
+              </h3>
+
+              <span class="badge bg-warning text-dark"> Edição pendente </span>
+            </div>
+
+            <p class="text-muted">Autor: {{ revision.authorName }}</p>
+
+            <p>{{ revision.description }}</p>
+
+            <p>
+              <strong>Duração:</strong>
+              {{ revision.durationInMinutes }} minutos
+            </p>
+
+            <p>
+              <strong>Dificuldade:</strong>
+              {{ formatDifficulty(revision.difficulty) }}
+            </p>
+
+            <p>
+              <strong>Categorias:</strong>
+              {{ revision.categories.join(', ') }}
+            </p>
+
+            <!-- Consultar a versão pública antes de decidir -->
+            <a
+              class="btn btn-sm btn-outline-primary mb-3"
+              [routerLink]="['/recipes', revision.recipeId]"
+              target="_blank"
+            >
+              Ver versão pública atual
+            </a>
+
+            <hr />
+
+            <h5>Ingredientes da nova versão</h5>
+
+            <ul class="list-group mb-4">
+              @for (ingredient of revision.ingredients; track $index) {
+                <li class="list-group-item">
+                  {{ formatIngredient(ingredient) }}
+                </li>
+              }
+            </ul>
+
+            <h5>Passos da nova versão</h5>
+
+            @for (step of revision.steps; track $index) {
+              <div class="mb-3">
+                <h6>{{ step.order }}. {{ step.title }}</h6>
+
+                <p>{{ step.description }}</p>
+              </div>
+            }
+
+            <hr />
+
+            <!-- Aprovar ou rejeitar alterações -->
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-success"
+                [disabled]="processingId() !== null"
+                (click)="approveRevision(revision.revisionId)"
+              >
+                @if (processingId() === revision.revisionId) {
+                  A processar...
+                } @else {
+                  Aprovar alterações
+                }
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline-danger"
+                [disabled]="processingId() !== null"
+                (click)="openRejectForm(revision.revisionId)"
+              >
+                Rejeitar alterações
+              </button>
+            </div>
+
+            <!-- Motivo da rejeição -->
+            @if (rejectFormId() === revision.revisionId) {
+              <div class="border rounded p-3 mt-3">
+                <h5>Motivo da rejeição</h5>
+
+                <textarea
+                  class="form-control mb-3"
+                  rows="3"
+                  name="rejectReason"
+                  [(ngModel)]="rejectReason"
+                  placeholder="Explica ao autor o que deve corrigir."
+                ></textarea>
+
+                <div class="d-flex gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    [disabled]="!rejectReason.trim() || processingId() !== null"
+                    (click)="rejectRevision(revision.revisionId)"
+                  >
+                    Confirmar rejeição
+                  </button>
+
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    [disabled]="processingId() !== null"
+                    (click)="cancelReject()"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

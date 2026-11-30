@@ -65,6 +65,119 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
     }
 
 
+    // GET: api/recipes/mine
+    // Consultar as receitas do utilizador autenticado
+    [Authorize]
+    [HttpGet("mine")]
+    public ActionResult<List<MyRecipeDto>> GetMyRecipes()
+    {
+        // Identificar o utilizador através do JWT
+        var userId = User.FindFirst(
+            ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(userId, out int authorId))
+        {
+            return Unauthorized();
+        }
+
+        // Consultar apenas as receitas deste autor
+        var recipes = _recipeService.GetMyRecipes(authorId);
+
+        // Transformar as entidades em DTOs de resposta
+        var result = recipes.Select(recipe => new MyRecipeDto
+        {
+            Id = recipe.Id,
+            Title = recipe.Title,
+            Description = recipe.Description,
+            DurationInMinutes = recipe.DurationInMinutes,
+            Difficulty = recipe.Difficulty.ToString(),
+            Status = recipe.Status.ToString(),
+            RejectionReason = recipe.RejectionReason,
+            ReviewedAt = recipe.ReviewedAt
+        }).ToList();
+
+        return Ok(result);
+    }
+
+
+    // GET: api/recipes/mine/{id}
+    // Consultar os detalhes de uma receita do próprio utilizador
+    [Authorize]
+    [HttpGet("mine/{id:int}")]
+    public ActionResult<RecipeDetailsDto> GetMyRecipeById(int id)
+    {
+        // Identificar o autor através do token JWT
+        var userId = User.FindFirst(
+            ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(userId, out int authorId))
+        {
+            return Unauthorized();
+        }
+
+        // Consultar a receita, confirmando que pertence ao autor
+        var recipe = _recipeService.GetMyRecipeByIdWithDetails(
+            id, authorId);
+
+        if (recipe == null)
+        {
+            return NotFound();
+        }
+
+        // Transformar a receita no DTO já utilizado nos detalhes
+        var result = new RecipeDetailsDto
+        {
+            Id = recipe.Id,
+            AuthorId = recipe.AuthorId,
+            Title = recipe.Title,
+            Description = recipe.Description,
+            AuthorName = recipe.Author.Name,
+            DurationInMinutes = recipe.DurationInMinutes,
+            Difficulty = recipe.Difficulty.ToString(),
+
+            Categories = recipe.Categories
+                .Select(category => category.Title)
+                .ToList(),
+
+            Ingredients = recipe.RecipeIngredients
+                .Select(item => new RecipeIngredientResponseDto
+                {
+                    Name = item.Ingredient.Title,
+                    Quantity = item.Quantity,
+                    Unit = item.Unit.ToString()
+                }).ToList(),
+
+            Steps = recipe.Steps
+                .OrderBy(step => step.Order)
+                .Select(step => new RecipeStepResponseDto
+                {
+                    Order = step.Order,
+                    Title = step.Title,
+                    Description = step.Description
+                }).ToList(),
+
+            Comments = recipe.Comments
+                .OrderByDescending(comment => comment.CreatedAt)
+                .Select(comment => new RecipeCommentResponseDto
+                {
+                    Id = comment.Id,
+                    UserId = comment.UserId,
+                    AuthorName = comment.User.Name,
+                    Text = comment.Text,
+                    CreatedAt = comment.CreatedAt
+                }).ToList(),
+
+            RatingCount = recipe.Ratings.Count,
+
+            AverageRating = recipe.Ratings.Count == 0
+                ? null
+                : Math.Round(recipe.Ratings.Average(r => r.Value), 1)
+        };
+
+        return Ok(result);
+    }
+
+
     [HttpGet("{id:int}")]
     public ActionResult<RecipeDetailsDto> GetById(int id)
     {
@@ -78,6 +191,7 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
         var result = new RecipeDetailsDto
         {
             Id = recipe.Id,
+            AuthorId = recipe.AuthorId,
             Title = recipe.Title,
             Description = recipe.Description,
             AuthorName = recipe.Author.Name,
@@ -105,13 +219,17 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
                    Description = step.Description
                }).ToList(),
 
+
             Comments = recipe.Comments
-               .Select(comment => new RecipeCommentResponseDto
-               {
-                   AuthorName = comment.User.Name,
-                   Text = comment.Text,
-                   CreatedAt = comment.CreatedAt
-               }).ToList(),
+                .OrderByDescending(comment => comment.CreatedAt)
+                 .Select(comment => new RecipeCommentResponseDto
+                 {
+                     Id = comment.Id,
+                     UserId = comment.UserId,
+                     AuthorName = comment.User.Name,
+                     Text = comment.Text,
+                     CreatedAt = comment.CreatedAt
+                 }).ToList(),
 
             RatingCount = recipe.Ratings.Count,
 

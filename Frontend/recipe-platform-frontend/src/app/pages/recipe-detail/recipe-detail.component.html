@@ -1,33 +1,64 @@
 <div class="container py-5">
-
   <!-- Voltar à listagem -->
-  <a routerLink="/" class="btn btn-outline-secondary mb-4">
-    Voltar às receitas
-  </a>
+  <a routerLink="/" class="btn btn-outline-secondary mb-4"> Voltar às receitas </a>
 
   @if (loading()) {
     <p>A carregar receita...</p>
-  }
-  @else if (error()) {
+  } @else if (error()) {
     <div class="alert alert-danger">
       {{ error() }}
     </div>
-  }
-  @else if (recipe(); as item) {
-
+  } @else if (recipe(); as item) {
     <!-- Informações principais -->
     <h1>{{ item.title }}</h1>
 
-    <p class="text-muted">
-      Receita de {{ item.authorName }}
-    </p>
+    <p class="text-muted">Receita de {{ item.authorName }}</p>
 
     <p>{{ item.description }}</p>
 
+    <!-- Favoritos -->
+    <div class="mb-4">
+      @if (auth.currentUser()) {
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="isFavorite()"
+          [class.btn-outline-primary]="!isFavorite()"
+          [disabled]="!favoriteReady() || favoriteSaving()"
+          (click)="toggleFavorite()"
+        >
+          @if (favoriteLoading()) {
+            A verificar favoritos...
+          } @else if (favoriteSaving()) {
+            A guardar...
+          } @else if (isFavorite()) {
+            ♥ Remover dos favoritos
+          } @else {
+            ♡ Adicionar aos favoritos
+          }
+        </button>
+      } @else {
+        <p class="text-muted">
+          Faz <a routerLink="/login">Login</a>
+          para guardares esta receita nos favoritos.
+        </p>
+      }
+
+      @if (favoriteSuccess()) {
+        <div class="alert alert-success mt-3">
+          {{ favoriteSuccess() }}
+        </div>
+      }
+
+      @if (favoriteError()) {
+        <div class="alert alert-danger mt-3">
+          {{ favoriteError() }}
+        </div>
+      }
+    </div>
+
     <div class="d-flex gap-2 flex-wrap mb-4">
-      <span class="badge text-bg-secondary">
-        {{ item.durationInMinutes }} minutos
-      </span>
+      <span class="badge text-bg-secondary"> {{ item.durationInMinutes }} minutos </span>
 
       <span class="badge text-bg-secondary">
         {{ formatDifficulty(item.difficulty) }}
@@ -51,8 +82,9 @@
     <ul class="list-group mb-4">
       @for (ingredient of item.ingredients; track ingredient.name) {
         <li class="list-group-item">
-        {{ formatIngredient(ingredient) }}
-        </li>      }
+          {{ formatIngredient(ingredient) }}
+        </li>
+      }
     </ul>
 
     <!-- Passos -->
@@ -73,35 +105,208 @@
     @if (item.averageRating !== null) {
       <p>
         Média:
-        <strong>
-          {{ item.averageRating | number:'1.1-1' }} / 5
-        </strong>
+        <strong> {{ item.averageRating | number: '1.1-1' }} / 5 </strong>
         ({{ item.ratingCount }} avaliações)
       </p>
     } @else {
       <p>Esta receita ainda não tem avaliações.</p>
     }
 
-    <!-- Comentários -->
-    <h3>Comentários</h3>
+    <!-- Formulário de avaliação -->
+    <div class="card card-body mb-4">
+      @if (auth.currentUser(); as user) {
+        <!-- O autor não pode avaliar a própria receita -->
+        @if (item.authorId === user.userId) {
+          <div class="alert alert-info mb-0">Não podes avaliar a tua própria receita.</div>
+        } @else if (ratedUserId() === user.userId) {
+          <p class="mb-0">Já registaste a tua avaliação nesta receita.</p>
+        } @else {
+          <!-- Mantém aqui o código das 5 estrelas que já tens -->
 
-    @for (comment of item.comments; track $index) {
+          <h5>Avaliar esta receita</h5>
+
+          <p class="text-muted">Seleciona entre 1 e 5 estrelas.</p>
+
+          <!-- Seleção das estrelas -->
+          <div class="d-flex align-items-center mb-3">
+            @for (star of stars; track star) {
+              <button
+                type="button"
+                class="btn btn-link p-0 me-2 fs-2 text-decoration-none"
+                [style.color]="star <= ratingValue() ? '#e5a500' : '#9ca3af'"
+                [attr.aria-label]="'Escolher ' + star + ' estrelas'"
+                [attr.aria-pressed]="ratingValue() === star"
+                (click)="ratingValue.set(star)"
+              >
+                {{ star <= ratingValue() ? '★' : '☆' }}
+              </button>
+            }
+          </div>
+
+          <!-- Enviar avaliação -->
+          <button
+            type="button"
+            class="btn btn-primary align-self-start"
+            [disabled]="ratingValue() === 0 || ratingSaving()"
+            (click)="rateRecipe()"
+          >
+            @if (ratingSaving()) {
+              A avaliar...
+            } @else {
+              Enviar avaliação
+            }
+          </button>
+        }
+      } @else {
+        <p class="mb-0">
+          Faz <a routerLink="/login">Login</a>
+          para poderes avaliar esta receita.
+        </p>
+      }
+
+      <!-- Resultado da operação -->
+      @if (ratingSuccess()) {
+        <div class="alert alert-success mt-3 mb-0">
+          {{ ratingSuccess() }}
+        </div>
+      }
+
+      @if (ratingError()) {
+        <div class="alert alert-danger mt-3 mb-0">
+          {{ ratingError() }}
+        </div>
+      }
+    </div>
+
+    <!-- Comentários -->
+    <h3 class="mb-3">Comentários</h3>
+
+    <!-- Mensagens de resultado -->
+    @if (commentSuccess()) {
+      <div class="alert alert-success">
+        {{ commentSuccess() }}
+      </div>
+    }
+
+    @if (commentError()) {
+      <div class="alert alert-danger">
+        {{ commentError() }}
+      </div>
+    }
+
+    <!-- Formulário de novo comentário -->
+    @if (auth.currentUser()) {
+      <form #commentForm="ngForm" (ngSubmit)="addComment()" class="card card-body mb-4">
+        <label class="form-label"> Escrever comentário </label>
+
+        <textarea
+          class="form-control mb-3"
+          name="newComment"
+          [(ngModel)]="newCommentText"
+          rows="3"
+          maxlength="1000"
+          placeholder="Partilha a tua opinião sobre esta receita..."
+          required
+        ></textarea>
+
+        <button
+          type="submit"
+          class="btn btn-primary align-self-start"
+          [disabled]="commentForm.invalid || savingComment()"
+        >
+          @if (savingComment()) {
+            A publicar...
+          } @else {
+            Publicar comentário
+          }
+        </button>
+      </form>
+    } @else {
+      <div class="alert alert-info">
+        Faz <a routerLink="/login">Login</a>
+        para poderes comentar esta receita.
+      </div>
+    }
+
+    <!-- Comentários existentes -->
+    @for (comment of item.comments; track comment.id) {
       <div class="card mb-3">
         <div class="card-body">
-          <strong>{{ comment.authorName }}</strong>
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <strong>{{ comment.authorName }}</strong>
 
-          <small class="text-muted ms-2">
-            {{ comment.createdAt | date:'dd/MM/yyyy' }}
-          </small>
+              <small class="text-muted ms-2">
+                {{ comment.createdAt | date: 'dd/MM/yyyy' }}
+              </small>
+            </div>
 
-          <p class="mb-0 mt-2">
-            {{ comment.text }}
-          </p>
+            <!-- Ações disponíveis apenas ao autor -->
+            @if (auth.currentUser()?.userId === comment.userId) {
+              <div class="d-flex gap-2">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  [disabled]="savingComment() || deletingCommentId() !== null"
+                  (click)="startEditComment(comment)"
+                >
+                  Editar
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  [disabled]="savingComment() || deletingCommentId() !== null"
+                  (click)="deleteComment(comment)"
+                >
+                  @if (deletingCommentId() === comment.id) {
+                    A eliminar...
+                  } @else {
+                    Eliminar
+                  }
+                </button>
+              </div>
+            }
+          </div>
+
+          <!-- Formulário de edição -->
+          @if (editingCommentId() === comment.id) {
+            <textarea
+              class="form-control mt-3 mb-2"
+              name="editComment"
+              [(ngModel)]="editCommentText"
+              maxlength="1000"
+              rows="3"
+            ></textarea>
+
+            <div class="d-flex gap-2">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                [disabled]="!editCommentText.trim() || savingComment()"
+                (click)="saveEditComment()"
+              >
+                Guardar alterações
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm"
+                [disabled]="savingComment()"
+                (click)="cancelEditComment()"
+              >
+                Cancelar
+              </button>
+            </div>
+          } @else {
+            <p class="mb-0 mt-2">
+              {{ comment.text }}
+            </p>
+          }
         </div>
       </div>
     } @empty {
-      <p>Ainda não existem comentários.</p>
+      <p>Ainda não existem comentários nesta receita.</p>
     }
   }
-
 </div>

@@ -76,11 +76,12 @@ public class RecipeRevisionService : IRecipeRevisionService
                 "Não podes editar receitas de outros utilizadores.");
         }
 
-        // Nesta fase editamos apenas receitas aprovadas
-        if (recipe.Status != Status.Approved)
+        // Permitir editar receitas aprovadas ou rejeitadas
+        if (recipe.Status != Status.Approved &&
+            recipe.Status != Status.Rejected)
         {
             throw new InvalidOperationException(
-                "A receita ainda não está aprovada.");
+                "Só podes editar receitas aprovadas ou rejeitadas.");
         }
 
         // 3. Impedir várias revisões pendentes da mesma receita
@@ -250,8 +251,13 @@ public class RecipeRevisionService : IRecipeRevisionService
         var recipe = _recipeRepository.GetForRevisionApproval(
             revision.RecipeId);
 
-        if (recipe == null || recipe.Status != Status.Approved)
+        // Aprovar revisões de receitas aprovadas ou rejeitadas
+        if (recipe == null ||
+            (recipe.Status != Status.Approved &&
+             recipe.Status != Status.Rejected))
+        {
             return false;
+        }
 
         // 3. Atualizar os dados principais da receita
         recipe.Title = revision.Title;
@@ -358,6 +364,9 @@ public class RecipeRevisionService : IRecipeRevisionService
 
         // 7. Marcar a revisão como aprovada
         var now = DateTime.UtcNow;
+
+        // A receita corrigida passa a estar aprovada
+        recipe.Status = Status.Approved;
 
         revision.Status = Status.Approved;
         revision.ReviewedAt = now;

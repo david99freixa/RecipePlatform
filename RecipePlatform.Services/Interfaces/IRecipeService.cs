@@ -27,6 +27,13 @@ public interface IRecipeService
     // Obter as categorias disponíveis para o Angular
     List<Category> GetCategories();
 
+    // Consultar as receitas de um utilizador
+    List<Recipe> GetMyRecipes(int authorId);
+
+    // Consultar uma receita pertencente ao utilizador
+    Recipe? GetMyRecipeByIdWithDetails(int recipeId, int authorId);
+
+
 }
 
 

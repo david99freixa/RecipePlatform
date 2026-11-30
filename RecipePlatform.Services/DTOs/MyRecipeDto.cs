@@ -1,0 +1,20 @@
+﻿namespace RecipePlatform.Services.DTOs;
+
+public class MyRecipeDto
+{
+    public int Id { get; set; }
+
+    public string Title { get; set; } = string.Empty;
+
+    public string Description { get; set; } = string.Empty;
+
+    public int DurationInMinutes { get; set; }
+
+    public string Difficulty { get; set; } = string.Empty;
+
+    public string Status { get; set; } = string.Empty;
+
+    public string? RejectionReason { get; set; }
+
+    public DateTime? ReviewedAt { get; set; }
+}

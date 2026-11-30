@@ -1,0 +1,119 @@
+<div class="container py-5">
+  <h1 class="mb-2">As minhas receitas</h1>
+
+  <p class="text-muted mb-4">
+    Consulta as receitas que partilhaste e acompanha o estado de aprovação.
+  </p>
+
+  <!-- Utilizador sem sessão -->
+  @if (!auth.currentUser()) {
+    <div class="alert alert-warning">Precisas de fazer Login para consultar as tuas receitas.</div>
+
+    <a routerLink="/login" class="btn btn-primary"> Login </a>
+  } @else if (loading()) {
+    <p>A carregar as tuas receitas...</p>
+  } @else if (error()) {
+    <div class="alert alert-danger">
+      {{ error() }}
+    </div>
+  } @else {
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h5 class="mb-0">Receitas submetidas: {{ recipes().length }}</h5>
+
+      <a routerLink="/recipes/create" class="btn btn-primary"> Criar receita </a>
+    </div>
+
+    <div class="row g-4">
+      @for (recipe of recipes(); track recipe.id) {
+        <div class="col-12 col-md-6">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h4 class="card-title">
+                {{ recipe.title }}
+              </h4>
+
+              <!-- Estado da receita -->
+              @switch (recipe.status) {
+                @case ('Pending') {
+                  <span class="badge bg-warning text-dark mb-3"> Pendente </span>
+                }
+
+                @case ('Approved') {
+                  <span class="badge bg-success mb-3"> Aprovada </span>
+                }
+
+                @case ('Rejected') {
+                  <span class="badge bg-danger mb-3"> Rejeitada </span>
+                }
+              }
+
+              <p>{{ recipe.description }}</p>
+
+              <p>
+                <strong>Duração:</strong>
+                {{ recipe.durationInMinutes }} minutos
+              </p>
+
+              <p>
+                <strong>Dificuldade:</strong>
+                {{ formatDifficulty(recipe.difficulty) }}
+              </p>
+
+              <hr />
+
+              <!-- Aviso de aprovação -->
+              @if (recipe.status === 'Approved') {
+                <div class="alert alert-success">
+                  A tua receita foi aprovada e já está disponível publicamente!
+                </div>
+
+                <a class="btn btn-outline-primary" [routerLink]="['/recipes', recipe.id]">
+                  Ver receita
+                </a>
+
+                <a
+                  class="btn btn-outline-secondary ms-2"
+                  [routerLink]="['/recipes/edit', recipe.id]"
+                >
+                  Editar receita
+                </a>
+              }
+
+              <!-- Aviso de rejeição -->
+              @else if (recipe.status === 'Rejected') {
+                <div class="alert alert-danger">
+                  <strong>A tua receita foi rejeitada.</strong>
+
+                  <p class="mt-2 mb-0">
+                    <strong>Motivo:</strong>
+                    {{ recipe.rejectionReason || 'Não foi indicado um motivo.' }}
+                  </p>
+                </div>
+
+                <!-- Corrigir uma receita rejeitada -->
+                <a class="btn btn-outline-primary" [routerLink]="['/recipes/edit', recipe.id]">
+                  Corrigir receita
+                </a>
+              }
+
+              <!-- Receita pendente -->
+              @else if (recipe.status === 'Pending') {
+                <div class="alert alert-warning mb-0">
+                  A tua receita está a aguardar aprovação pelo administrador.
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-12">
+          <div class="alert alert-info">
+            Ainda não submeteste nenhuma receita.
+
+            <a routerLink="/recipes/create"> Cria a tua primeira receita! </a>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -9,6 +9,11 @@
 
     <a routerLink="/" class="btn btn-primary"> Voltar às receitas </a>
   } @else {
+    <!-- Aceder à administração das revisões -->
+    <a routerLink="/admin/recipes/revisions" class="btn btn-outline-primary mb-4">
+      Ver revisões pendentes
+    </a>
+
     <!-- Mensagens de resultado -->
     @if (success()) {
       <div class="alert alert-success">

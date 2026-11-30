@@ -1,7 +1,4 @@
-import {
-  RecipeIngredient,
-  RecipeStep
-} from './recipe-detail';
+import { RecipeIngredient, RecipeStep } from './recipe-detail';
 
 export interface PendingRecipe {
   id: number;

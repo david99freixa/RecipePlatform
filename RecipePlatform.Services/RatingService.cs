@@ -51,6 +51,13 @@ public class RatingService : IRatingService
                 "Receita aprovada não encontrada.");
         }
 
+        // Impedir que o autor avalie a própria receita
+        if (recipe.AuthorId == userId)
+        {
+            throw new InvalidOperationException(
+                "Não podes avaliar a tua própria receita.");
+        }
+
         // 4. Impedir uma segunda avaliação na mesma receita
         bool alreadyRated = _ratingRepository.GetAll()
             .Any(rating =>

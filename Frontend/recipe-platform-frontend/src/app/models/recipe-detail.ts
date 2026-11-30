@@ -16,6 +16,8 @@ export interface RecipeStep {
 
 // Dados de cada comentário
 export interface RecipeComment {
+  id: number;
+  userId: number;
   authorName: string;
   text: string;
   createdAt: string;
@@ -23,6 +25,7 @@ export interface RecipeComment {
 
 // Detalhes completos de uma receita
 export interface RecipeDetail extends RecipeSummary {
+  authorId: number;
   description: string;
   categories: string[];
   ingredients: RecipeIngredient[];
