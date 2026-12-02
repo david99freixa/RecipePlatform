@@ -197,8 +197,8 @@ public class RecipeService : IRecipeService
 
     public bool ApproveRecipe(int id)
     {
-        // Procura a receita pelo ID
-        var recipe = _recipeRepository.GetById(id);
+        // Carregar a receita com as relações necessárias
+        var recipe = _recipeRepository.GetForRevisionApproval(id);
 
         // Apenas permite aprovar receitas pendentes
         if (recipe == null || recipe.Status != Status.Pending)
@@ -206,12 +206,24 @@ public class RecipeService : IRecipeService
             return false;
         }
 
-        // Atualiza o estado e a data de aprovação
+        // Validar os ingredientes analisados pelo administrador
+        foreach (var item in recipe.RecipeIngredients)
+        {
+            var ingredient = _ingredientRepository.GetById(
+                item.IngredientId);
+
+            if (ingredient != null)
+            {
+                ingredient.IsValidated = true;
+            }
+        }
+
+        // Atualizar o estado da receita
         recipe.Status = Status.Approved;
         recipe.ReviewedAt = DateTime.UtcNow;
         recipe.RejectionReason = null;
 
-        // Guarda as alterações no SQL Server
+        // Guardar a receita e os ingredientes
         _unitOfWork.SaveChanges();
 
         return true;

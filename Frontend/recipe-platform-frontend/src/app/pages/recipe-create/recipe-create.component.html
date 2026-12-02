@@ -137,9 +137,18 @@
         </div>
       </div>
 
-      <!-- Ingredientes -->
       <div class="card card-body mb-4">
         <h4>Ingredientes</h4>
+        <p class="text-muted small">
+          Seleciona um ingrediente sugerido ou escreve um ingrediente novo.
+        </p>
+
+        <!-- Sugestões de ingredientes validados -->
+        <datalist id="ingredientSuggestions">
+          @for (item of validatedIngredients(); track item.id) {
+            <option [value]="item.title"></option>
+          }
+        </datalist>
 
         @for (ingredient of ingredients; track $index; let i = $index) {
           <div class="row g-2 mb-3">
@@ -147,10 +156,14 @@
               <label class="form-label">Ingrediente</label>
 
               <input
+                type="text"
                 class="form-control"
                 name="ingredientName{{ i }}"
                 [(ngModel)]="ingredient.name"
+                list="ingredientSuggestions"
                 placeholder="Ex.: Farinha"
+                maxlength="150"
+                autocomplete="off"
                 required
               />
             </div>

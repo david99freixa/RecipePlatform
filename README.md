@@ -46,11 +46,23 @@
 
 # \- Role: User
 
+
+
+
+
+# \## User Angular Teste
+
+
+
+# \- Email: utilizador.angular@exemplo.pt
+
+# \- Password: NovaPassword456!
+
+# \- Role: User
+
 # 
 
 # Estas contas destinam-se apenas a testes locais.
 
 # Não devem ser utilizadas em produção.
-
-
 

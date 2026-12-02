@@ -1,0 +1,250 @@
+<div class="container py-5">
+  <h1 class="mb-2">Gestão de ingredientes</h1>
+
+  <p class="text-muted mb-4">Introduz e valida os ingredientes da RecipePlatform.</p>
+
+  <!-- Acesso apenas a administradores -->
+  @if (auth.currentUser()?.role !== 'Admin') {
+    <div class="alert alert-warning">Esta página está reservada aos administradores.</div>
+
+    <a routerLink="/" class="btn btn-primary"> Voltar às receitas </a>
+  } @else {
+    <a routerLink="/admin/recipes" class="btn btn-outline-secondary mb-4">
+      Voltar à administração
+    </a>
+
+    <!-- Mensagens de resultado -->
+    @if (success()) {
+      <div class="alert alert-success">
+        {{ success() }}
+      </div>
+    }
+
+    @if (error()) {
+      <div class="alert alert-danger">
+        {{ error() }}
+      </div>
+    }
+
+    <!-- Formulário para criar ingredientes -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h4 class="mb-3">Novo ingrediente</h4>
+
+        <form #ingredientForm="ngForm" (ngSubmit)="createIngredient()">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-9">
+              <label for="ingredientTitle" class="form-label"> Nome do ingrediente </label>
+
+              <input
+                id="ingredientTitle"
+                type="text"
+                name="newTitle"
+                class="form-control"
+                [(ngModel)]="newTitle"
+                placeholder="Ex.: Pimenta rosa"
+                maxlength="150"
+                required
+              />
+            </div>
+
+            <div class="col-md-3">
+              <button
+                type="submit"
+                class="btn btn-primary w-100"
+                [disabled]="
+                  ingredientForm.invalid ||
+                  !newTitle.trim() ||
+                  creating() ||
+                  loading() ||
+                  processingId() !== null ||
+                  mergeSource() !== null
+                "
+              >
+                @if (creating()) {
+                  A adicionar...
+                } @else {
+                  Adicionar ingrediente
+                }
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <p class="form-text mt-2 mb-0">
+          Os ingredientes introduzidos pelo administrador ficam automaticamente validados.
+        </p>
+      </div>
+    </div>
+
+    <!-- Formulário de fusão de ingredientes -->
+    @if (mergeSource(); as source) {
+      <div class="card shadow-sm border-warning mb-4">
+        <div class="card-body">
+          <h4 class="mb-3">Fundir ingredientes</h4>
+
+          <div class="alert alert-warning">
+            Todas as associações às receitas e revisões serão transferidas para o ingrediente
+            selecionado. O ingrediente original será eliminado.
+          </div>
+
+          <!-- Ingrediente original -->
+          <div class="mb-3">
+            <label class="form-label"> Ingrediente a substituir </label>
+
+            <input type="text" class="form-control" [value]="source.title" readonly />
+          </div>
+
+          <!-- Ingrediente de destino -->
+          <div class="mb-3">
+            <label for="mergeTarget" class="form-label"> Ingrediente a manter </label>
+
+            <select
+              id="mergeTarget"
+              class="form-select"
+              [(ngModel)]="mergeTargetId"
+              [disabled]="processingId() !== null"
+            >
+              <option [ngValue]="null">Seleciona um ingrediente</option>
+
+              @for (item of mergeTargets(); track item.id) {
+                <option [ngValue]="item.id">
+                  {{ item.title }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <!-- Ações da fusão -->
+          <button
+            type="button"
+            class="btn btn-primary me-2"
+            [disabled]="
+              mergeTargetId === null || processingId() !== null || creating() || loading()
+            "
+            (click)="confirmMerge()"
+          >
+            @if (processingId() === source.id) {
+              A fundir...
+            } @else {
+              Confirmar fusão
+            }
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            [disabled]="processingId() !== null"
+            (click)="cancelMerge()"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    }
+
+    <h4>Ingredientes existentes</h4>
+
+    <p class="text-muted mb-4">
+      Total: {{ ingredients().length }} | Por validar: {{ pendingCount() }}
+    </p>
+
+    @if (loading()) {
+      <p>A carregar ingredientes...</p>
+    } @else if (ingredients().length === 0 && !error()) {
+      <div class="alert alert-info">Não existem ingredientes para apresentar.</div>
+    } @else if (ingredients().length > 0) {
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Ingrediente</th>
+              <th>Estado</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (ingredient of ingredients(); track ingredient.id) {
+              <tr>
+                <td>{{ ingredient.id }}</td>
+
+                <td>{{ ingredient.title }}</td>
+
+                <td>
+                  @if (ingredient.isValidated) {
+                    <span class="badge bg-success"> Validado </span>
+                  } @else {
+                    <span class="badge bg-warning text-dark"> Por validar </span>
+                  }
+                </td>
+
+                <td>
+                  <div class="d-flex flex-wrap gap-2">
+                    <!-- Ações dos ingredientes por validar -->
+                    @if (!ingredient.isValidated) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary"
+                        [disabled]="
+                          processingId() !== null ||
+                          creating() ||
+                          loading() ||
+                          mergeSource() !== null
+                        "
+                        (click)="renameIngredient(ingredient)"
+                      >
+                        Corrigir nome
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-success"
+                        [disabled]="
+                          processingId() !== null ||
+                          creating() ||
+                          loading() ||
+                          mergeSource() !== null
+                        "
+                        (click)="validateIngredient(ingredient)"
+                      >
+                        Validar
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        [disabled]="
+                          processingId() !== null ||
+                          creating() ||
+                          loading() ||
+                          mergeSource() !== null
+                        "
+                        (click)="deleteIngredient(ingredient)"
+                      >
+                        Eliminar
+                      </button>
+                    }
+
+                    <!-- Fundir ingredientes validados ou por validar -->
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-warning text-dark"
+                      [disabled]="
+                        processingId() !== null || creating() || loading() || mergeSource() !== null
+                      "
+                      (click)="openMerge(ingredient)"
+                    >
+                      Fundir
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

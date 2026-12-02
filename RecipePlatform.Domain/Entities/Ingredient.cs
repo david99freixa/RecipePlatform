@@ -10,5 +10,8 @@ public class Ingredient
 
     public string Title { get; set; } = string.Empty;
 
+    // Indica se o ingrediente foi validado
+    public bool IsValidated { get; set; } = false;
+
     public List<RecipeIngredient> RecipeIngredients { get; set; } = new(); 
 }

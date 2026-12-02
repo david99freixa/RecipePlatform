@@ -45,6 +45,8 @@ public static class DependecyInjection // static porque não queremos instanciar
         services.AddScoped<IRecipeRevisionService, RecipeRevisionService>(); // Registar o serviço responsável pelas revisões de receitas
 
         services.AddScoped<IRecipeRevisionRepository, RecipeRevisionRepository>(); // Registar o Repository para consultas de revisões
+       
+        services.AddScoped<IIngredientService, IngredientService>(); // Registar o serviço de gestão de ingredientes
 
         return services;
     }

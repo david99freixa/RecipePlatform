@@ -11,6 +11,7 @@ import { FavoritesComponent } from './pages/favorites/favorites.component';
 import { AdminUsersComponent } from './pages/admin-users/admin-users.component';
 import { ProfileComponent } from './pages/profile/profile.component';
 import { profileGuard } from './guards/profile.guard';
+import { AdminIngredientsComponent } from './pages/admin-ingredients/admin-ingredients.component';
 
 export const routes: Routes = [
   // Página inicial com todas as receitas
@@ -82,6 +83,12 @@ export const routes: Routes = [
     path: 'profile',
     component: ProfileComponent,
     canActivate: [profileGuard],
+  },
+
+  // Gestão de ingredientes pelo administrador
+  {
+    path: 'admin/ingredients',
+    component: AdminIngredientsComponent,
   },
 
   // Endereços desconhecidos voltam ao início

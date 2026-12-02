@@ -11,5 +11,9 @@ public class IngredientConfiguration : IEntityTypeConfiguration<Ingredient>
         builder.Property(ingredient => ingredient.Title)
             .IsRequired()
             .HasMaxLength(150);
+
+        // Configurar o estado de validação do ingrediente
+        builder.Property(ingredient => ingredient.IsValidated)
+            .IsRequired();
     }
 }

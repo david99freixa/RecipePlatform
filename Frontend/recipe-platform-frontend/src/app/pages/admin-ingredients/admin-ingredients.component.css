@@ -1,0 +1,19 @@
+/* Personalizar o formulário de criação */
+.card {
+  border-radius: 12px;
+}
+
+/* Destacar os nomes dos campos */
+.form-label {
+  font-weight: 500;
+}
+
+/* Evitar que os estados quebrem de linha */
+.badge {
+  white-space: nowrap;
+}
+
+/* Manter os cabeçalhos da tabela numa linha */
+.table th {
+  white-space: nowrap;
+}

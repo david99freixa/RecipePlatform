@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, map } from 'rxjs';
-
+import { Ingredient } from '../../models/ingredient';
 import { AuthService } from '../../services/auth.service';
 import { RecipeService } from '../../services/recipe.service';
 import { RecipeCategory } from '../../models/recipe-category';
@@ -21,6 +21,7 @@ export class RecipeCreateComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   readonly categories = signal<RecipeCategory[]>([]);
+  readonly validatedIngredients = signal<Ingredient[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
   readonly submittedId = signal<number | null>(null);
@@ -54,6 +55,10 @@ export class RecipeCreateComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    // Carregar as sugestões para criação e edição de receitas
+    if (this.auth.currentUser()) {
+      this.loadValidatedIngredients();
+    }
     // Verificar se a rota contém o ID de uma receita
     const idText = this.route.snapshot.paramMap.get('id');
 
@@ -84,6 +89,19 @@ export class RecipeCreateComponent implements OnInit {
     this.recipeService.getCategories().subscribe({
       next: (data) => this.categories.set(data),
       error: () => this.error.set('Não foi possível carregar as categorias.'),
+    });
+  }
+
+  // Carregar os ingredientes disponíveis para as sugestões
+  loadValidatedIngredients(): void {
+    this.recipeService.getValidatedIngredients().subscribe({
+      next: (data) => {
+        this.validatedIngredients.set(data);
+      },
+
+      error: (err) => {
+        console.error('Erro ao carregar ingredientes validados:', err);
+      },
     });
   }
 

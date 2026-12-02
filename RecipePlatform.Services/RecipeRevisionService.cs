@@ -375,6 +375,18 @@ public class RecipeRevisionService : IRecipeRevisionService
         recipe.ReviewedAt = now;
         recipe.RejectionReason = null;
 
+        // Validar os ingredientes da revisão aprovada
+        foreach (var item in revision.Ingredients)
+        {
+            var ingredient = _ingredientRepository.GetById(
+                item.IngredientId);
+
+            if (ingredient != null)
+            {
+                ingredient.IsValidated = true;
+            }
+        }
+
         // 8. Guardar todas as alterações de uma só vez
         _unitOfWork.SaveChanges();
 

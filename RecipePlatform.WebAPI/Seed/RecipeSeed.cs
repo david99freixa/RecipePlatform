@@ -86,15 +86,24 @@ public static class RecipeSeed
             return category;
         }
 
-        // Reutilizar ou criar um ingrediente
+        // Reutilizar ou criar um ingrediente de demonstração
         Ingredient GetIngredient(string name)
         {
             if (ingredients.TryGetValue(name, out var existing))
+            {
+                existing.IsValidated = true;
                 return existing;
+            }
 
-            var ingredient = new Ingredient { Title = name };
+            var ingredient = new Ingredient
+            {
+                Title = name,
+                IsValidated = true
+            };
+
             context.Ingredients.Add(ingredient);
             ingredients.Add(name, ingredient);
+
             return ingredient;
         }
 

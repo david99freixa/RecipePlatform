@@ -8,6 +8,7 @@ import { RecipeCategory } from '../models/recipe-category';
 import { RecipeSummary } from '../models/recipe-summary';
 import { SubmitRecipe, SubmitRecipeResponse } from '../models/submit-recipe';
 import { MyRecipe } from '../models/my-recipe';
+import { Ingredient } from '../models/ingredient';
 
 @Injectable({
   providedIn: 'root',
@@ -32,6 +33,11 @@ export class RecipeService {
   // Consultar as categorias disponíveis
   getCategories(): Observable<RecipeCategory[]> {
     return this.http.get<RecipeCategory[]>(`${this.apiUrl}/categories`);
+  }
+
+  // Consultar ingredientes validados para as sugestões
+  getValidatedIngredients(): Observable<Ingredient[]> {
+    return this.http.get<Ingredient[]>('https://localhost:7068/api/ingredients/validated');
   }
 
   // Pesquisar receitas com filtros opcionais
