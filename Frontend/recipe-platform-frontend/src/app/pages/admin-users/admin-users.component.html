@@ -1,0 +1,89 @@
+<div class="container py-5">
+  <h1 class="mb-2">Gestão de utilizadores</h1>
+  <p class="text-muted mb-4">Consulta, bloqueia e desbloqueia contas da RecipePlatform.</p>
+
+  @if (auth.currentUser()?.role !== 'Admin') {
+    <div class="alert alert-warning">Esta página está reservada aos administradores.</div>
+
+    <a routerLink="/" class="btn btn-primary"> Voltar às receitas </a>
+  } @else {
+    <a routerLink="/admin/recipes" class="btn btn-outline-secondary mb-4">
+      Voltar à administração
+    </a>
+
+    @if (success()) {
+      <div class="alert alert-success">
+        {{ success() }}
+      </div>
+    }
+
+    @if (error()) {
+      <div class="alert alert-danger">
+        {{ error() }}
+      </div>
+    }
+
+    @if (loading()) {
+      <p>A carregar utilizadores...</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Nome</th>
+              <th>Email</th>
+              <th>Papel</th>
+              <th>Estado</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr>
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role }}</td>
+
+                <td>
+                  @if (user.isBlocked) {
+                    <span class="badge bg-danger">Bloqueado</span>
+                  } @else {
+                    <span class="badge bg-success">Ativo</span>
+                  }
+                </td>
+
+                <td>
+                  @if (user.role === 'Admin') {
+                    <span class="text-muted"> Conta administrativa </span>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn btn-sm"
+                      [class.btn-outline-danger]="!user.isBlocked"
+                      [class.btn-outline-success]="user.isBlocked"
+                      [disabled]="processingId() !== null"
+                      (click)="toggleBlocked(user)"
+                    >
+                      @if (processingId() === user.id) {
+                        A processar...
+                      } @else if (user.isBlocked) {
+                        Desbloquear
+                      } @else {
+                        Bloquear
+                      }
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (users().length === 0 && !error()) {
+        <div class="alert alert-info">Não existem utilizadores para apresentar.</div>
+      }
+    }
+  }
+</div>

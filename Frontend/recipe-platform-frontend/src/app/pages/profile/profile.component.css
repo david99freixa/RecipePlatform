@@ -1,0 +1,30 @@
+/* Limitar a largura da área pessoal */
+.profile-container {
+  max-width: 760px;
+}
+
+/* Personalizar os cartões Bootstrap */
+.card {
+  border-radius: 12px;
+}
+
+/* Destacar os nomes dos campos */
+.form-label {
+  font-weight: 500;
+}
+
+/* Melhorar o espaçamento dos botões */
+.btn {
+  min-height: 38px;
+}
+
+/* Adaptar os formulários a ecrãs pequenos */
+@media (max-width: 576px) {
+  .card-body {
+    padding: 1rem !important;
+  }
+
+  form .btn {
+    width: 100%;
+  }
+}

@@ -6,39 +6,43 @@ import { LoginRequest } from '../models/login-request';
 import { AuthResponse } from '../models/auth-response';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
-
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl =
-    'https://localhost:7068/api/auth';
+  private readonly apiUrl = 'https://localhost:7068/api/auth';
 
   // Chave utilizada para guardar a sessão no browser
   private readonly storageKey = 'recipePlatformAuth';
 
   // Utilizador autenticado
-  readonly currentUser = signal<AuthResponse | null>(
-    this.loadSession()
-  );
+  readonly currentUser = signal<AuthResponse | null>(this.loadSession());
 
   // Enviar email e password ao backend
   login(credentials: LoginRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(
-      `${this.apiUrl}/login`,
-      credentials
-    );
+    return this.http.post<AuthResponse>(`${this.apiUrl}/login`, credentials);
   }
 
   // Guardar os dados depois de um login válido
   saveSession(response: AuthResponse): void {
-    sessionStorage.setItem(
-      this.storageKey,
-      JSON.stringify(response)
-    );
+    sessionStorage.setItem(this.storageKey, JSON.stringify(response));
 
     this.currentUser.set(response);
+  }
+
+  // Atualizar o nome na sessão após editar o perfil
+  updateSessionName(name: string): void {
+    const user = this.currentUser();
+
+    if (!user) {
+      return;
+    }
+
+    this.saveSession({
+      ...user,
+      name: name,
+    });
   }
 
   // Recuperar uma sessão ainda válida
@@ -69,18 +73,16 @@ export class AuthService {
     this.currentUser.set(null);
   }
 
-
-    // Registar um novo utilizador na WebAPI
-    register(data: RegisterRequest): Observable<{
-  id: number;
-  name: string;
-  email: string;
-    }> {
-  return this.http.post<{
+  // Registar um novo utilizador na WebAPI
+  register(data: RegisterRequest): Observable<{
     id: number;
     name: string;
     email: string;
-  }>(`${this.apiUrl}/register`, data);
-    }
-
+  }> {
+    return this.http.post<{
+      id: number;
+      name: string;
+      email: string;
+    }>(`${this.apiUrl}/register`, data);
+  }
 }

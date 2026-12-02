@@ -8,6 +8,9 @@ import { AdminRecipesComponent } from './pages/admin-recipes/admin-recipes.compo
 import { MyRecipesComponent } from './pages/my-recipes/my-recipes.component';
 import { AdminRevisionsComponent } from './pages/admin-revisions/admin-revisions.component';
 import { FavoritesComponent } from './pages/favorites/favorites.component';
+import { AdminUsersComponent } from './pages/admin-users/admin-users.component';
+import { ProfileComponent } from './pages/profile/profile.component';
+import { profileGuard } from './guards/profile.guard';
 
 export const routes: Routes = [
   // Página inicial com todas as receitas
@@ -66,6 +69,19 @@ export const routes: Routes = [
   {
     path: 'favorites',
     component: FavoritesComponent,
+  },
+
+  // Gestão de utilizadores pelo administrador
+  {
+    path: 'admin/users',
+    component: AdminUsersComponent,
+  },
+
+  // Área pessoal do utilizador autenticado
+  {
+    path: 'profile',
+    component: ProfileComponent,
+    canActivate: [profileGuard],
   },
 
   // Endereços desconhecidos voltam ao início

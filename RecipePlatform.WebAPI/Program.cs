@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using RecipePlatform.IoC;
-using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using RecipePlatform.Data;
 using RecipePlatform.Domain.Entities;
+using RecipePlatform.IoC;
 using RecipePlatform.WebAPI.Seed;
+using System.Security.Claims;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,6 +66,41 @@ builder.Services
                 // Não permite tolerância após a expiração
                 ClockSkew = TimeSpan.Zero
             };
+
+
+        // Verificar o estado da conta sempre que um JWT é validado
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                // Obter o ID do utilizador guardado no JWT
+                var userIdValue = context.Principal?
+                    .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                if (!int.TryParse(userIdValue, out int userId))
+                {
+                    context.Fail("Token sem identificador válido.");
+                    return;
+                }
+
+                // Consultar o utilizador na base de dados
+                var db = context.HttpContext.RequestServices
+                    .GetRequiredService<ApplicationContext>();
+
+                bool isActive = await db.Users
+                    .AsNoTracking()
+                    .AnyAsync(user =>
+                        user.Id == userId && !user.IsBlocked,
+                        context.HttpContext.RequestAborted);
+
+                // Rejeitar o JWT se a conta não existir ou estiver bloqueada
+                if (!isActive)
+                {
+                    context.Fail("Conta inexistente ou bloqueada.");
+                }
+            }
+        };
+
     });
 
 // Ativa as regras de autorização dos endpoints
