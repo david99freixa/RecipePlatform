@@ -17,7 +17,7 @@ public static class RecipeSeed
         Difficulty Difficulty,
         string[] Categories,
         (string Name, double Quantity, IngredientUnit Unit)[] Ingredients,
-        string[] Steps);
+        (string Title, string Description)[] Steps);
 
     public static async Task InitializeAsync(
         ApplicationContext context,
@@ -113,9 +113,9 @@ public static class RecipeSeed
                     ("Banana", 1, IngredientUnit.Units)
                 ],
                 [
-                    "Esmagar a banana e misturar com os ovos.",
-                    "Juntar a aveia e o leite até obter uma massa.",
-                    "Cozinhar pequenas porções numa frigideira."
+                    ("Preparar a banana e os ovos", "Esmagar a banana e misturar com os ovos."),
+                    ("Preparar a massa", "Juntar a aveia e o leite até obter uma massa."),
+                    ("Cozinhar as panquecas", "Cozinhar pequenas porções numa frigideira.")
                 ]
             ),
             new(
@@ -130,9 +130,9 @@ public static class RecipeSeed
                     ("Azeite", 20, IngredientUnit.Milliliters)
                 ],
                 [
-                    "Cozer a massa em água.",
-                    "Refogar o tomate com azeite e juntar o atum.",
-                    "Misturar a massa com o molho e servir."
+                    ("Cozer a massa", "Cozer a massa em água."),
+                    ("Preparar o molho de atum", "Refogar o tomate com azeite e juntar o atum."),
+                    ("Envolver e servir", "Misturar a massa com o molho e servir.")
                 ]
             ),
             new(
@@ -147,9 +147,9 @@ public static class RecipeSeed
                     ("Água", 1, IngredientUnit.Liters)
                 ],
                 [
-                    "Descascar e cortar os legumes.",
-                    "Cozer os legumes em água até ficarem macios.",
-                    "Triturar até obter uma sopa cremosa."
+                    ("Preparar os legumes", "Descascar e cortar os legumes."),
+                    ("Cozer os legumes", "Cozer os legumes em água até ficarem macios."),
+                    ("Triturar a sopa", "Triturar até obter uma sopa cremosa.")
                 ]
             ),
             new(
@@ -164,9 +164,9 @@ public static class RecipeSeed
                     ("Água", 700, IngredientUnit.Milliliters)
                 ],
                 [
-                    "Cortar o frango e picar a cebola.",
-                    "Cozinhar o frango com a cebola.",
-                    "Juntar arroz e água e deixar cozinhar."
+                    ("Preparar o frango e a cebola", "Cortar o frango e picar a cebola."),
+                    ("Cozinhar o frango", "Cozinhar o frango com a cebola."),
+                    ("Cozer o arroz", "Juntar arroz e água e deixar cozinhar.")
                 ]
             ),
             new(
@@ -180,9 +180,9 @@ public static class RecipeSeed
                     ("Leite", 30, IngredientUnit.Milliliters)
                 ],
                 [
-                    "Bater os ovos com o leite.",
-                    "Saltear ligeiramente os espinafres.",
-                    "Juntar os ovos e cozinhar dos dois lados."
+                    ("Preparar os ovos", "Bater os ovos com o leite."),
+                    ("Saltear os espinafres", "Saltear ligeiramente os espinafres."),
+                    ("Cozinhar a omelete", "Juntar os ovos e cozinhar dos dois lados.")
                 ]
             ),
             new(
@@ -197,9 +197,9 @@ public static class RecipeSeed
                     ("Ovos", 3, IngredientUnit.Units)
                 ],
                 [
-                    "Misturar o iogurte com os ovos e o açúcar.",
-                    "Acrescentar a farinha e envolver.",
-                    "Colocar numa forma e levar ao forno."
+                    ("Preparar a mistura base", "Misturar o iogurte com os ovos e o açúcar."),
+                    ("Adicionar a farinha", "Acrescentar a farinha e envolver."),
+                    ("Levar ao forno", "Colocar numa forma e levar ao forno.")
                 ]
             ),
             new(
@@ -214,9 +214,9 @@ public static class RecipeSeed
                     ("Azeite", 20, IngredientUnit.Milliliters)
                 ],
                 [
-                    "Escorrer e lavar o grão-de-bico cozido.",
-                    "Cortar o tomate e o pepino.",
-                    "Misturar tudo e temperar com azeite."
+                    ("Preparar o grão-de-bico", "Escorrer e lavar o grão-de-bico cozido."),
+                    ("Cortar os legumes", "Cortar o tomate e o pepino."),
+                    ("Temperar a salada", "Misturar tudo e temperar com azeite.")
                 ]
             ),
             new(
@@ -231,9 +231,9 @@ public static class RecipeSeed
                     ("Azeite", 25, IngredientUnit.Milliliters)
                 ],
                 [
-                    "Cortar as batatas e colocar num tabuleiro.",
-                    "Juntar o salmão, o limão e o azeite.",
-                    "Levar ao forno até o peixe estar cozinhado."
+                    ("Preparar as batatas", "Cortar as batatas e colocar num tabuleiro."),
+                    ("Temperar o salmão", "Juntar o salmão, o limão e o azeite."),
+                    ("Assar no forno", "Levar ao forno até o peixe estar cozinhado.")
                 ]
             ),
             new(
@@ -248,9 +248,9 @@ public static class RecipeSeed
                     ("Água", 800, IngredientUnit.Milliliters)
                 ],
                 [
-                    "Cortar a abóbora, a cenoura e a cebola.",
-                    "Cozer os ingredientes em água.",
-                    "Triturar até obter um creme homogéneo."
+                    ("Preparar os legumes", "Cortar a abóbora, a cenoura e a cebola."),
+                    ("Cozer os ingredientes", "Cozer os ingredientes em água."),
+                    ("Triturar o creme", "Triturar até obter um creme homogéneo.")
                 ]
             ),
             new(
@@ -264,9 +264,9 @@ public static class RecipeSeed
                     ("Tomate", 1, IngredientUnit.Units)
                 ],
                 [
-                    "Tostar as fatias de pão.",
-                    "Esmagar o abacate e espalhar no pão.",
-                    "Adicionar o tomate cortado e servir."
+                    ("Tostar o pão", "Tostar as fatias de pão."),
+                    ("Preparar o abacate", "Esmagar o abacate e espalhar no pão."),
+                    ("Finalizar as tostas", "Adicionar o tomate cortado e servir.")
                 ]
             )
         };
@@ -311,13 +311,13 @@ public static class RecipeSeed
                 });
             }
 
-            // Criar passos numerados automaticamente
+            // Criar os passos com título, descrição e ordem
             for (int order = 0; order < example.Steps.Length; order++)
             {
                 recipe.Steps.Add(new Step
                 {
-                    Title = $"Passo {order + 1}",
-                    Description = example.Steps[order],
+                    Title = example.Steps[order].Title,
+                    Description = example.Steps[order].Description,
                     Order = order + 1
                 });
             }
@@ -365,28 +365,27 @@ public static class RecipeSeed
         await context.SaveChangesAsync();
     }
 
-
     public static async Task SeedDemoUsersAsync(
         ApplicationContext context,
         IPasswordHasher<User> passwordHasher)
     {
         var demoAccounts = new[]
         {
-        new
-        {
-            Name = "Administrador Demo",
-            Email = "admin.demo@recipeplatform.example",
-            Password = "AdminDemo2026!",
-            Role = Role.Admin
-        },
-        new
-        {
-            Name = "Utilizador Demo",
-            Email = "user.demo@recipeplatform.example",
-            Password = "UserDemo2026!",
-            Role = Role.User
-        }
-    };
+            new
+            {
+                Name = "Administrador Demo",
+                Email = "admin.demo@recipeplatform.example",
+                Password = "AdminDemo2026!",
+                Role = Role.Admin
+            },
+            new
+            {
+                Name = "Utilizador Demo",
+                Email = "user.demo@recipeplatform.example",
+                Password = "UserDemo2026!",
+                Role = Role.User
+            }
+        };
 
         foreach (var account in demoAccounts)
         {
@@ -412,5 +411,4 @@ public static class RecipeSeed
 
         await context.SaveChangesAsync();
     }
-
 }
