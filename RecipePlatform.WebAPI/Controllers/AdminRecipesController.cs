@@ -200,4 +200,83 @@ public class AdminRecipesController : ControllerBase
         });
     }
 
+    // GET: api/admin/recipes
+    // Consultar todas as receitas da plataforma
+    [HttpGet]
+    public IActionResult GetAll()
+    {
+        return Ok(_recipeService.GetAllForAdmin());
+    }
+
+    // GET: api/admin/recipes/1
+    [HttpGet("{id:int}")]
+    public IActionResult GetForEdit(int id)
+    {
+        var recipe = _recipeService.GetForAdminEdit(id);
+
+        if (recipe == null)
+        {
+            return NotFound(new
+            {
+                Message = "Receita não encontrada."
+            });
+        }
+
+        return Ok(recipe);
+    }
+
+    // PUT: api/admin/recipes/1
+    [HttpPut("{id:int}")]
+    public IActionResult Update(
+        int id,
+        [FromBody] SubmitRecipeDto dto)
+    {
+        try
+        {
+            if (!_recipeService.UpdateForAdmin(id, dto))
+            {
+                return NotFound(new
+                {
+                    Message = "Receita não encontrada."
+                });
+            }
+
+            return Ok(new
+            {
+                Message = "Receita atualizada com sucesso."
+            });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new
+            {
+                Message = ex.Message
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new
+            {
+                Message = ex.Message
+            });
+        }
+    }
+
+    // DELETE: api/admin/recipes/1
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        if (!_recipeService.DeleteForAdmin(id))
+        {
+            return NotFound(new
+            {
+                Message = "Receita não encontrada."
+            });
+        }
+
+        return Ok(new
+        {
+            Message = "Receita eliminada com sucesso."
+        });
+    }
 }

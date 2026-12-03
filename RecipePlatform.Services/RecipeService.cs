@@ -43,16 +43,31 @@ public class RecipeService : IRecipeService
     {
         ArgumentNullException.ThrowIfNull(dto);
 
-        // 1. Confirmar que o autor pode criar receitas
+        // Confirmar que o autor pode criar receitas
         if (!_userService.CanSubmitRecipe(authorId))
         {
             throw new InvalidOperationException(
                 "O utilizador não pode submeter receitas.");
         }
 
+        // Construir a receita com os dados validados
+        var recipe = BuildRecipe(dto, authorId);
+
+        // Guardar a receita
+        _recipeRepository.Create(recipe);
+        _unitOfWork.SaveChanges();
+
+        return recipe.Id;
+    }
+
+    // Validar os dados e construir a entidade Recipe
+    private Recipe BuildRecipe(SubmitRecipeDto dto, int authorId)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
         // 2. Validar os dados principais
         if (string.IsNullOrWhiteSpace(dto.Title) ||
-            string.IsNullOrWhiteSpace(dto.Description) ||
+        string.IsNullOrWhiteSpace(dto.Description) ||
             dto.DurationInMinutes <= 0 ||
             !Enum.IsDefined(dto.Difficulty))
         {
@@ -180,11 +195,8 @@ public class RecipeService : IRecipeService
             });
         }
 
-        // 12. Guardar a receita e os ingredientes novos
-        _recipeRepository.Create(recipe);
-        _unitOfWork.SaveChanges();
-
-        return recipe.Id;
+        // Devolver a receita construída sem guardar na base de dados
+        return recipe;
     }
 
 
@@ -319,6 +331,229 @@ public class RecipeService : IRecipeService
             recipeId, authorId);
     }
 
+    // Devolver todas as receitas ao painel administrativo
+    public List<AdminRecipeDto> GetAllForAdmin()
+    {
+        return _recipeRepository.GetAllForAdmin()
+            .Select(recipe => new AdminRecipeDto
+            {
+                Id = recipe.Id,
+                Title = recipe.Title,
+                AuthorName = recipe.Author.Name,
+                DurationInMinutes = recipe.DurationInMinutes,
+                Difficulty = recipe.Difficulty.ToString(),
+                Status = recipe.Status.ToString(),
+                RejectionReason = recipe.RejectionReason
+            })
+            .ToList();
+    }
 
+    // Consultar todos os campos para preencher o formulário
+    public SubmitRecipeDto? GetForAdminEdit(int id)
+    {
+        var recipe = _recipeRepository
+            .GetForRevisionApproval(id);
+
+        if (recipe == null)
+        {
+            return null;
+        }
+
+        return new SubmitRecipeDto
+        {
+            Title = recipe.Title,
+            Description = recipe.Description,
+            DurationInMinutes = recipe.DurationInMinutes,
+            Difficulty = recipe.Difficulty,
+
+            CategoryIds = recipe.Categories
+                .Select(category => category.Id)
+                .ToList(),
+
+            Ingredients = recipe.RecipeIngredients
+                .Select(item => new RecipeIngredientInputDto
+                {
+                    Name = item.Ingredient.Title,
+                    Quantity = item.Quantity,
+                    Unit = item.Unit
+                })
+                .ToList(),
+
+            Steps = recipe.Steps
+                .OrderBy(step => step.Order)
+                .Select(step => new RecipeStepInputDto
+                {
+                    Title = step.Title,
+                    Description = step.Description,
+                    Order = step.Order
+                })
+                .ToList()
+        };
+    }
+
+    // Editar diretamente uma receita como administrador
+    public bool UpdateForAdmin(int id, SubmitRecipeDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        // Carregar a receita original
+        var recipe = _recipeRepository
+            .GetForRevisionApproval(id);
+
+        if (recipe == null)
+        {
+            return false;
+        }
+
+        // Impedir conflitos com edições pendentes
+        if (_recipeRepository.HasPendingRevision(id))
+        {
+            throw new InvalidOperationException(
+                "Resolve primeiro a revisão pendente desta receita.");
+        }
+
+        // Validar os novos dados utilizando a lógica existente
+        var updated = BuildRecipe(dto, recipe.AuthorId);
+
+        // 1. Atualizar os dados principais
+        recipe.Title = updated.Title;
+        recipe.Description = updated.Description;
+        recipe.DurationInMinutes = updated.DurationInMinutes;
+        recipe.Difficulty = updated.Difficulty;
+
+        // 2. Atualizar as categorias
+        var categoryIds = updated.Categories
+            .Select(category => category.Id)
+            .ToHashSet();
+
+        foreach (var category in recipe.Categories.ToList())
+        {
+            if (!categoryIds.Contains(category.Id))
+            {
+                recipe.Categories.Remove(category);
+            }
+        }
+
+        foreach (var category in updated.Categories)
+        {
+            if (!recipe.Categories.Any(c => c.Id == category.Id))
+            {
+                recipe.Categories.Add(category);
+            }
+        }
+
+        // 3. Identificar ingredientes que deixaram de existir
+        var removedIngredients = recipe.RecipeIngredients
+            .Where(current => !updated.RecipeIngredients.Any(item =>
+                item.Ingredient.Id == current.IngredientId))
+            .ToList();
+
+        _recipeRepository.RemoveIngredients(removedIngredients);
+
+        // 4. Atualizar ou adicionar ingredientes
+        foreach (var item in updated.RecipeIngredients)
+        {
+            var current = recipe.RecipeIngredients
+                .FirstOrDefault(existing =>
+                    item.Ingredient.Id > 0 &&
+                    existing.IngredientId == item.Ingredient.Id);
+
+            if (current != null)
+            {
+                // Preservar a associação e atualizar os valores
+                current.Quantity = item.Quantity;
+                current.Unit = item.Unit;
+            }
+            else
+            {
+                // Adicionar uma nova associação
+                recipe.RecipeIngredients.Add(new RecipeIngredient
+                {
+                    Ingredient = item.Ingredient,
+                    Quantity = item.Quantity,
+                    Unit = item.Unit
+                });
+            }
+
+            // Validar ingredientes de receitas já publicadas
+            if (recipe.Status == Status.Approved)
+            {
+                item.Ingredient.IsValidated = true;
+            }
+        }
+
+        // 5. Identificar os passos removidos
+        var removedSteps = recipe.Steps
+            .Where(current => !updated.Steps.Any(step =>
+                step.Order == current.Order))
+            .ToList();
+
+        _recipeRepository.RemoveSteps(removedSteps);
+
+        // 6. Atualizar ou adicionar passos
+        foreach (var step in updated.Steps)
+        {
+            var current = recipe.Steps.FirstOrDefault(
+                existing => existing.Order == step.Order);
+
+            if (current != null)
+            {
+                current.Title = step.Title;
+                current.Description = step.Description;
+            }
+            else
+            {
+                recipe.Steps.Add(new Step
+                {
+                    Title = step.Title,
+                    Description = step.Description,
+                    Order = step.Order
+                });
+            }
+        }
+
+        // Guardar todas as alterações
+        _unitOfWork.SaveChanges();
+
+        return true;
+    }
+
+    // Eliminar uma receita como administrador
+    public bool DeleteForAdmin(int id)
+    {
+        var recipe = _recipeRepository.Delete(id);
+
+        if (recipe == null)
+        {
+            return false;
+        }
+
+        // Guardar todas as eliminações numa única operação
+        _unitOfWork.SaveChanges();
+
+        return true;
+    }
+
+    // Eliminar uma receita pertencente ao próprio autor
+    public bool DeleteForAuthor(int id, int authorId)
+    {
+        var recipe = _recipeRepository.GetById(id);
+
+        // Confirmar que a receita pertence ao utilizador
+        if (recipe == null || recipe.AuthorId != authorId)
+        {
+            return false;
+        }
+
+        // Eliminar a receita e os dados associados
+        if (_recipeRepository.Delete(id) == null)
+        {
+            return false;
+        }
+
+        _unitOfWork.SaveChanges();
+
+        return true;
+    }
 }
 

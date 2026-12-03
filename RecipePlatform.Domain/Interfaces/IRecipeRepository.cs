@@ -30,4 +30,16 @@ public interface IRecipeRepository : IRepository<Recipe>
     // Consultar os detalhes de uma receita do próprio autor
     Recipe? GetByAuthorIdWithDetails(int recipeId, int authorId);
 
+    // Consultar todas as receitas para administração
+    List<Recipe> GetAllForAdmin();
+
+    // Verificar se existe uma revisão pendente
+    bool HasPendingRevision(int recipeId);
+
+    // Remover associações de ingredientes
+    void RemoveIngredients(IEnumerable<RecipeIngredient> ingredients);
+
+    // Remover passos de preparação
+    void RemoveSteps(IEnumerable<Step> steps);
+
 }

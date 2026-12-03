@@ -101,4 +101,9 @@ export class RecipeService {
   getMyRecipeById(id: number): Observable<RecipeDetail> {
     return this.http.get<RecipeDetail>(`${this.apiUrl}/mine/${id}`);
   }
+
+  // Eliminar uma receita própria
+  deleteMyRecipe(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/mine/${id}`);
+  }
 }

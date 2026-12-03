@@ -5,6 +5,13 @@
     Consulta as receitas que partilhaste e acompanha o estado de aprovação.
   </p>
 
+  <!-- Mensagem de sucesso -->
+  @if (success()) {
+    <div class="alert alert-success">
+      {{ success() }}
+    </div>
+  }
+
   <!-- Utilizador sem sessão -->
   @if (!auth.currentUser()) {
     <div class="alert alert-warning">Precisas de fazer Login para consultar as tuas receitas.</div>
@@ -71,12 +78,19 @@
                   Ver receita
                 </a>
 
-                <a
-                  class="btn btn-outline-secondary ms-2"
-                  [routerLink]="['/recipes/edit', recipe.id]"
-                >
-                  Editar receita
-                </a>
+                <!-- Só permitir editar quando não existe uma revisão pendente -->
+                @if (recipe.latestRevisionStatus !== 'Pending') {
+                  <a
+                    class="btn btn-outline-secondary ms-2"
+                    [routerLink]="['/recipes/edit', recipe.id]"
+                  >
+                    Editar receita
+                  </a>
+                } @else {
+                  <button type="button" class="btn btn-outline-secondary ms-2" disabled>
+                    Edição pendente
+                  </button>
+                }
               }
 
               <!-- Aviso de rejeição -->
@@ -90,10 +104,16 @@
                   </p>
                 </div>
 
-                <!-- Corrigir uma receita rejeitada -->
-                <a class="btn btn-outline-primary" [routerLink]="['/recipes/edit', recipe.id]">
-                  Corrigir receita
-                </a>
+                <!-- Só permitir corrigir quando não existe uma revisão pendente -->
+                @if (recipe.latestRevisionStatus !== 'Pending') {
+                  <a class="btn btn-outline-primary" [routerLink]="['/recipes/edit', recipe.id]">
+                    Corrigir receita
+                  </a>
+                } @else {
+                  <button type="button" class="btn btn-outline-secondary" disabled>
+                    Correção pendente
+                  </button>
+                }
               }
 
               <!-- Receita pendente -->
@@ -102,6 +122,63 @@
                   A tua receita está a aguardar aprovação pelo administrador.
                 </div>
               }
+
+              <!-- Estado da última alteração submetida -->
+              @switch (recipe.latestRevisionStatus) {
+                @case ('Pending') {
+                  <div class="alert alert-warning mt-3 mb-0">
+                    <strong>Alterações a aguardar aprovação</strong>
+
+                    <p class="mt-2 mb-0">
+                      A tua edição foi submetida e está a aguardar uma decisão do administrador.
+                    </p>
+                  </div>
+                }
+
+                @case ('Approved') {
+                  <div class="alert alert-success mt-3 mb-0">
+                    <strong>Última alteração aprovada</strong>
+
+                    <p class="mt-2 mb-0">As alterações que submeteste foram aprovadas.</p>
+                  </div>
+                }
+
+                @case ('Rejected') {
+                  <div class="alert alert-danger mt-3 mb-0">
+                    <strong>Última alteração rejeitada</strong>
+
+                    <p class="mt-2 mb-2">
+                      <strong>Motivo:</strong>
+                      {{ recipe.latestRevisionRejectionReason || 'Não foi indicado um motivo.' }}
+                    </p>
+
+                    @if (recipe.status === 'Approved') {
+                      <p class="mb-2">
+                        A versão original da tua receita continua disponível publicamente.
+                      </p>
+                    }
+
+                    <p class="mb-0">
+                      Podes corrigir a receita e voltar a submetê-la para aprovação.
+                    </p>
+                  </div>
+                }
+              }
+              <!-- Eliminar uma receita própria -->
+              <div class="mt-3">
+                <button
+                  type="button"
+                  class="btn btn-outline-danger"
+                  [disabled]="deletingId() !== null || loading()"
+                  (click)="deleteRecipe(recipe)"
+                >
+                  @if (deletingId() === recipe.id) {
+                    A eliminar...
+                  } @else {
+                    Eliminar receita
+                  }
+                </button>
+              </div>
             </div>
           </div>
         </div>

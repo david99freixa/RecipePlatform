@@ -87,16 +87,27 @@ builder.Services
                 var db = context.HttpContext.RequestServices
                     .GetRequiredService<ApplicationContext>();
 
-                bool isActive = await db.Users
-                    .AsNoTracking()
-                    .AnyAsync(user =>
-                        user.Id == userId && !user.IsBlocked,
-                        context.HttpContext.RequestAborted);
-
-                // Rejeitar o JWT se a conta não existir ou estiver bloqueada
-                if (!isActive)
+                try
                 {
-                    context.Fail("Conta inexistente ou bloqueada.");
+                    // Verificar se a conta continua ativa
+                    bool isActive = await db.Users
+                        .AsNoTracking()
+                        .AnyAsync(user =>
+                            user.Id == userId && !user.IsBlocked,
+                            context.HttpContext.RequestAborted);
+
+                    // Rejeitar contas inexistentes ou bloqueadas
+                    if (!isActive)
+                    {
+                        context.Fail("Conta inexistente ou bloqueada.");
+                    }
+                }
+                catch (OperationCanceledException)
+                    when (context.HttpContext.RequestAborted.IsCancellationRequested)
+                {
+                    // O cliente cancelou o pedido HTTP
+                    context.Fail("Pedido cancelado.");
+                    return;
                 }
             }
         };

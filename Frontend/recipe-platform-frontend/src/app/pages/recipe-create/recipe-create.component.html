@@ -1,14 +1,15 @@
 <div class="container py-5">
   <h1 class="mb-3">
-    {{
-      !editMode()
-        ? 'Criar receita'
-        : originalStatus() === 'Rejected'
-          ? 'Corrigir receita'
-          : 'Editar receita'
-    }}
+    @if (adminEditMode()) {
+      Editar receita — Administração
+    } @else if (!editMode()) {
+      Criar receita
+    } @else if (originalStatus() === 'Rejected') {
+      Corrigir receita
+    } @else {
+      Editar receita
+    }
   </h1>
-
   <!-- Utilizador sem sessão -->
   @if (!auth.currentUser()) {
     <div class="alert alert-warning">Precisas de fazer Login para partilhar uma receita.</div>
@@ -23,22 +24,28 @@
       {{ error() || 'Não foi possível editar esta receita.' }}
     </div>
 
-    <a routerLink="/my-recipes" class="btn btn-outline-primary"> Voltar às minhas receitas </a>
+    <a
+      [routerLink]="adminEditMode() ? '/admin/recipes' : '/my-recipes'"
+      class="btn btn-outline-primary"
+    >
+      {{ adminEditMode() ? 'Voltar à administração' : 'Voltar às minhas receitas' }}
+    </a>
   } @else if (submittedId() !== null) {
     <!-- Mensagem de sucesso -->
     <div class="alert alert-success">
-      @if (editMode()) {
+      @if (adminEditMode()) {
+        <h4>Receita atualizada com sucesso!</h4>
+
+        <p>As alterações foram guardadas. O estado da receita foi mantido.</p>
+      } @else if (editMode()) {
         <h4>Alterações submetidas com sucesso!</h4>
 
         @if (originalStatus() === 'Rejected') {
-          <p>
-            A receita corrigida foi enviada para aprovação. Ficará pública quando um administrador
-            aprovar as alterações.
-          </p>
+          <p>A receita corrigida foi enviada para aprovação.</p>
         } @else {
           <p>
-            A nova versão foi enviada para aprovação. A receita atual continuará pública até um
-            administrador aprovar as alterações.
+            A nova versão foi enviada para aprovação. A receita atual continuará pública até à
+            aprovação.
           </p>
         }
       } @else {
@@ -50,17 +57,22 @@
       }
     </div>
 
-    <a routerLink="/my-recipes" class="btn btn-primary"> Voltar às minhas receitas </a>
+    <a [routerLink]="adminEditMode() ? '/admin/recipes' : '/my-recipes'" class="btn btn-primary">
+      {{ adminEditMode() ? 'Voltar à administração' : 'Voltar às minhas receitas' }}
+    </a>
   } @else {
     <!-- Texto de ajuda -->
+    <!-- Texto de ajuda -->
     <p class="text-muted">
-      @if (editMode()) {
+      @if (adminEditMode()) {
+        Edita os dados da receita. As alterações serão guardadas diretamente, sem criar uma nova
+        revisão.
+      } @else if (editMode()) {
         Altera os dados da receita e envia a nova versão para aprovação.
       } @else {
         Preenche os dados e envia a receita para aprovação.
       }
     </p>
-
     @if (error()) {
       <div class="alert alert-danger">
         {{ error() }}
@@ -278,13 +290,19 @@
         [disabled]="recipeForm.invalid || loading()"
       >
         @if (loading()) {
-          A enviar...
+          A guardar...
+        } @else if (adminEditMode()) {
+          Guardar alterações
         } @else if (editMode()) {
           Submeter alterações
         } @else {
           Submeter receita
         }
       </button>
+
+      @if (adminEditMode()) {
+        <a routerLink="/admin/recipes" class="btn btn-outline-secondary btn-lg ms-2"> Cancelar </a>
+      }
     </form>
   }
 </div>

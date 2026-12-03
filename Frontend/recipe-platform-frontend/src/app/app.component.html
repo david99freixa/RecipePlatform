@@ -12,12 +12,28 @@
       @if (auth.currentUser(); as user) {
         <!-- Mostrar apenas aos administradores -->
         @if (user.role === 'Admin') {
-          <a routerLink="/admin/recipes" class="btn btn-outline-light"> Admin </a>
+          <a routerLink="/admin/recipes" class="btn btn-outline-light">
+            Admin
+
+            @if (notifications.adminTotal() > 0) {
+              <span class="badge rounded-pill bg-danger ms-1">
+                {{ notifications.adminTotal() }}
+              </span>
+            }
+          </a>
         }
 
         <a routerLink="/favorites" class="btn btn-outline-light"> Os meus favoritos </a>
 
-        <a routerLink="/my-recipes" class="btn btn-outline-light"> As minhas receitas </a>
+        <a routerLink="/my-recipes" class="btn btn-outline-light">
+          As minhas receitas
+
+          @if (notifications.userTotal() > 0) {
+            <span class="badge rounded-pill bg-danger ms-1">
+              {{ notifications.userTotal() }}
+            </span>
+          }
+        </a>
 
         <a routerLink="/recipes/create" class="btn btn-primary"> Criar receita </a>
 

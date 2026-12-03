@@ -66,7 +66,7 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
 
 
     // GET: api/recipes/mine
-    // Consultar as receitas do utilizador autenticado
+    // Consultar as receitas e o estado das últimas alterações
     [Authorize]
     [HttpGet("mine")]
     public ActionResult<List<MyRecipeDto>> GetMyRecipes()
@@ -83,22 +83,41 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
         // Consultar apenas as receitas deste autor
         var recipes = _recipeService.GetMyRecipes(authorId);
 
-        // Transformar as entidades em DTOs de resposta
-        var result = recipes.Select(recipe => new MyRecipeDto
+        var result = recipes.Select(recipe =>
         {
-            Id = recipe.Id,
-            Title = recipe.Title,
-            Description = recipe.Description,
-            DurationInMinutes = recipe.DurationInMinutes,
-            Difficulty = recipe.Difficulty.ToString(),
-            Status = recipe.Status.ToString(),
-            RejectionReason = recipe.RejectionReason,
-            ReviewedAt = recipe.ReviewedAt
+            // Obter a última revisão da receita
+            var latestRevision = recipe.Revisions
+                .OrderByDescending(revision => revision.Id)
+                .FirstOrDefault();
+
+            return new MyRecipeDto
+            {
+                Id = recipe.Id,
+                Title = recipe.Title,
+                Description = recipe.Description,
+                DurationInMinutes = recipe.DurationInMinutes,
+                Difficulty = recipe.Difficulty.ToString(),
+
+                // Estado da receita original
+                Status = recipe.Status.ToString(),
+                RejectionReason = recipe.RejectionReason,
+                ReviewedAt = recipe.ReviewedAt,
+
+                // Estado da última alteração
+                LatestRevisionStatus =
+                    latestRevision?.Status.ToString(),
+
+                LatestRevisionRejectionReason =
+                    latestRevision?.RejectionReason,
+
+                LatestRevisionReviewedAt =
+                    latestRevision?.ReviewedAt
+            };
+
         }).ToList();
 
         return Ok(result);
     }
-
 
     // GET: api/recipes/mine/{id}
     // Consultar os detalhes de uma receita do próprio utilizador
@@ -285,4 +304,41 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
         }
     }
 
+    // DELETE: api/recipes/mine/1
+    [Authorize]
+    [HttpDelete("mine/{id:int}")]
+    public IActionResult DeleteMyRecipe(int id)
+    {
+        // Identificar o autor através do JWT
+        var userId = User.FindFirst(
+            ClaimTypes.NameIdentifier)?.Value;
+
+        if (!int.TryParse(userId, out int authorId))
+        {
+            return Unauthorized();
+        }
+
+        try
+        {
+            if (!_recipeService.DeleteForAuthor(id, authorId))
+            {
+                return NotFound(new
+                {
+                    Message = "Receita não encontrada."
+                });
+            }
+
+            return Ok(new
+            {
+                Message = "Receita eliminada com sucesso."
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new
+            {
+                Message = ex.Message
+            });
+        }
+    }
 }

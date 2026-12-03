@@ -38,6 +38,12 @@ public class RecipeRepository : IRecipeRepository
     {
         return _context.Recipes
             .Where(recipe => recipe.AuthorId == authorId)
+
+            // Carregar apenas a revisão mais recente
+            .Include(recipe => recipe.Revisions
+                .OrderByDescending(revision => revision.Id)
+                .Take(1))
+
             .AsNoTracking()
             .ToList();
     }
@@ -70,16 +76,83 @@ public class RecipeRepository : IRecipeRepository
         return recipe;
     }
 
+    // Eliminar uma receita e os seus dados dependentes
     public Recipe? Delete(int id)
     {
         var recipe = _context.Recipes.Find(id);
+
         if (recipe == null)
         {
             return null;
         }
+
+        // Obter os IDs das revisões da receita
+        var revisionIds = _context.RecipeRevisions
+            .Where(revision => revision.RecipeId == id)
+            .Select(revision => revision.Id)
+            .ToList();
+
+        // Eliminar os dados associados às revisões
+        _context.RecipeRevisionCategories.RemoveRange(
+            _context.RecipeRevisionCategories
+                .Where(item => revisionIds.Contains(
+                    item.RecipeRevisionId))
+                .ToList());
+
+        _context.RecipeRevisionIngredients.RemoveRange(
+            _context.RecipeRevisionIngredients
+                .Where(item => revisionIds.Contains(
+                    item.RecipeRevisionId))
+                .ToList());
+
+        _context.RecipeRevisionSteps.RemoveRange(
+            _context.RecipeRevisionSteps
+                .Where(item => revisionIds.Contains(
+                    item.RecipeRevisionId))
+                .ToList());
+
+        // Eliminar as revisões
+        _context.RecipeRevisions.RemoveRange(
+            _context.RecipeRevisions
+                .Where(item => item.RecipeId == id)
+                .ToList());
+
+        // Eliminar os comentários
+        _context.Comments.RemoveRange(
+            _context.Comments
+                .Where(item => item.RecipeId == id)
+                .ToList());
+
+        // Eliminar as avaliações
+        _context.Ratings.RemoveRange(
+            _context.Ratings
+                .Where(item => item.RecipeId == id)
+                .ToList());
+
+        // Eliminar as associações aos favoritos
+        _context.Favorites.RemoveRange(
+            _context.Favorites
+                .Where(item => item.RecipeId == id)
+                .ToList());
+
+        // Eliminar as associações aos ingredientes
+        _context.RecipeIngredients.RemoveRange(
+            _context.RecipeIngredients
+                .Where(item => item.RecipeId == id)
+                .ToList());
+
+        // Eliminar os passos
+        _context.Steps.RemoveRange(
+            _context.Steps
+                .Where(item => item.RecipeId == id)
+                .ToList());
+
+        // Finalmente, eliminar a receita
         _context.Recipes.Remove(recipe);
+
         return recipe;
     }
+
     public List<Recipe> GetPending()
     {
         // Consulta receitas que aguardam aprovação
@@ -98,16 +171,16 @@ public class RecipeRepository : IRecipeRepository
 
     public Recipe? GetForRevisionApproval(int id)
     {
-        // Carregar a receita pública com as relações a atualizar
+        // Carregar a receita e as relações que podem ser editadas
         return _context.Recipes
             .Where(recipe => recipe.Id == id)
             .Include(recipe => recipe.Categories)
             .Include(recipe => recipe.RecipeIngredients)
+                .ThenInclude(item => item.Ingredient)
             .Include(recipe => recipe.Steps)
             .AsSplitQuery()
             .SingleOrDefault();
     }
-
 
     public List<Recipe> SearchApproved(
         string? search,
@@ -198,6 +271,34 @@ public class RecipeRepository : IRecipeRepository
             .SingleOrDefault();
     }
 
+    // Consultar todas as receitas, independentemente do estado
+    public List<Recipe> GetAllForAdmin()
+    {
+        return _context.Recipes
+            .Include(recipe => recipe.Author)
+            .AsNoTracking()
+            .OrderByDescending(recipe => recipe.Id)
+            .ToList();
+    }
 
+    // Verificar se a receita tem uma revisão pendente
+    public bool HasPendingRevision(int recipeId)
+    {
+        return _context.RecipeRevisions.Any(revision =>
+            revision.RecipeId == recipeId &&
+            revision.Status == Status.Pending);
+    }
 
+    // Remover associações de ingredientes da receita
+    public void RemoveIngredients(
+        IEnumerable<RecipeIngredient> ingredients)
+    {
+        _context.RecipeIngredients.RemoveRange(ingredients);
+    }
+
+    // Remover os passos de preparação
+    public void RemoveSteps(IEnumerable<Step> steps)
+    {
+        _context.Steps.RemoveRange(steps);
+    }
 }

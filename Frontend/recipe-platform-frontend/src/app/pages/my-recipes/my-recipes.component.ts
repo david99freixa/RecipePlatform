@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
+import { RecipeNotificationService } from '../../services/recipe-notification.service';
 import { RecipeService } from '../../services/recipe.service';
 import { AuthService } from '../../services/auth.service';
 import { MyRecipe } from '../../models/my-recipe';
@@ -14,8 +14,12 @@ import { MyRecipe } from '../../models/my-recipe';
 })
 export class MyRecipesComponent implements OnInit {
   private readonly recipeService = inject(RecipeService);
+  private readonly notifications = inject(RecipeNotificationService);
 
   readonly auth = inject(AuthService);
+
+  readonly deletingId = signal<number | null>(null);
+  readonly success = signal('');
 
   // Receitas do utilizador autenticado
   readonly recipes = signal<MyRecipe[]>([]);
@@ -35,6 +39,7 @@ export class MyRecipesComponent implements OnInit {
   }
 
   loadMyRecipes(): void {
+    const userId = this.auth.currentUser()?.userId;
     this.loading.set(true);
     this.error.set('');
 
@@ -42,6 +47,10 @@ export class MyRecipesComponent implements OnInit {
     this.recipeService.getMyRecipes().subscribe({
       next: (data) => {
         this.recipes.set(data);
+
+        // Marcar as decisões apresentadas como consultadas
+        this.notifications.markAsRead(data, userId);
+
         this.loading.set(false);
       },
       error: (err) => {
@@ -67,5 +76,40 @@ export class MyRecipesComponent implements OnInit {
     };
 
     return difficulties[difficulty] ?? difficulty;
+  }
+  // Eliminar uma receita própria rejeitada
+  deleteRecipe(recipe: MyRecipe): void {
+    if (!this.auth.currentUser() || this.loading() || this.deletingId() !== null) {
+      return;
+    }
+    // Confirmar antes de eliminar definitivamente
+    const confirmed = window.confirm(
+      `Pretendes eliminar definitivamente a receita "${recipe.title}"?`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.error.set('');
+    this.success.set('');
+
+    this.deletingId.set(recipe.id);
+
+    this.recipeService.deleteMyRecipe(recipe.id).subscribe({
+      next: (response) => {
+        this.deletingId.set(null);
+        this.success.set(response.message);
+
+        // Atualizar a lista de receitas
+        this.loadMyRecipes();
+      },
+
+      error: (err) => {
+        this.deletingId.set(null);
+
+        this.error.set(err.error?.message ?? 'Não foi possível eliminar a receita.');
+      },
+    });
   }
 }

@@ -17,4 +17,15 @@ public class MyRecipeDto
     public string? RejectionReason { get; set; }
 
     public DateTime? ReviewedAt { get; set; }
+
+    // Estado da última alteração submetida
+    public string? LatestRevisionStatus { get; set; }
+
+    // Motivo da rejeição da última alteração
+    public string? LatestRevisionRejectionReason { get; set; }
+
+    // Data da decisão sobre a última alteração
+    public DateTime? LatestRevisionReviewedAt { get; set; }
+
 }
+

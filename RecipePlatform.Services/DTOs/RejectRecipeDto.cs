@@ -1,7 +1,10 @@
-﻿namespace RecipePlatform.Services.DTOs;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace RecipePlatform.Services.DTOs;
 
 public class RejectRecipeDto
 {
-    // Motivo opcional apresentado ao autor da receita
+    // O administrador deve justificar a rejeição
+    [Required(ErrorMessage = "Indica o motivo da rejeição.")]
     public string? Reason { get; set; }
 }

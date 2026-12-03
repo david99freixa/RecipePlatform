@@ -1,0 +1,15 @@
+/* Cabeçalho da listagem expansível */
+details > summary {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+/* Destacar quando o rato passa pelo cabeçalho */
+details > summary:hover {
+  background-color: #e9ecef;
+}
+
+/* Separar o cabeçalho quando está aberto */
+details[open] > summary {
+  border-bottom: 1px solid #dee2e6;
+}

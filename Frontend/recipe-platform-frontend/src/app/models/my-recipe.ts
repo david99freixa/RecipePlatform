@@ -7,4 +7,9 @@ export interface MyRecipe {
   status: string;
   rejectionReason: string | null;
   reviewedAt: string | null;
+
+  // Informação sobre a última alteração
+  latestRevisionStatus: string | null;
+  latestRevisionRejectionReason: string | null;
+  latestRevisionReviewedAt: string | null;
 }

@@ -1,7 +1,7 @@
 <div class="container py-5">
   <h1 class="mb-2">Administração de receitas</h1>
 
-  <p class="text-muted mb-4">Analisa as receitas submetidas pelos utilizadores.</p>
+  <p class="text-muted mb-4">Consulta, edita, elimina e valida as receitas da plataforma.</p>
 
   <!-- Acesso apenas a administradores -->
   @if (auth.currentUser()?.role !== 'Admin') {
@@ -12,6 +12,12 @@
     <!-- Aceder à administração das revisões -->
     <a routerLink="/admin/recipes/revisions" class="btn btn-outline-primary mb-4">
       Ver revisões pendentes
+
+      @if (notifications.pendingRevisions() > 0) {
+        <span class="badge rounded-pill bg-danger ms-1">
+          {{ notifications.pendingRevisions() }}
+        </span>
+      }
     </a>
 
     <a routerLink="/admin/users" class="btn btn-outline-primary mb-4 ms-2"> Gerir utilizadores </a>
@@ -32,6 +38,145 @@
         {{ error() }}
       </div>
     }
+
+    <!-- Gestão de todas as receitas -->
+    <details class="card shadow-sm mb-4">
+      <!-- Cabeçalho expansível -->
+      <summary class="card-header py-3">
+        <span class="fs-4 fw-semibold"> Todas as receitas </span>
+
+        <span class="text-muted ms-2"> ({{ recipes().length }}) </span>
+      </summary>
+
+      <div class="card-body">
+        <!-- Pesquisa e filtros -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-8">
+            <label for="recipeSearch" class="form-label"> Pesquisar receita </label>
+
+            <input
+              id="recipeSearch"
+              type="text"
+              class="form-control"
+              placeholder="Pesquisar por título ou autor..."
+              [ngModel]="searchTerm()"
+              (ngModelChange)="searchTerm.set($event)"
+            />
+          </div>
+
+          <div class="col-md-4">
+            <label for="statusFilter" class="form-label"> Estado </label>
+
+            <select
+              id="statusFilter"
+              class="form-select"
+              [ngModel]="statusFilter()"
+              (ngModelChange)="statusFilter.set($event)"
+            >
+              <option value="All">Todas</option>
+              <option value="Approved">Aprovadas</option>
+              <option value="Pending">Pendentes</option>
+              <option value="Rejected">Rejeitadas</option>
+            </select>
+          </div>
+        </div>
+
+        @if (loading()) {
+          <p>A carregar receitas...</p>
+        } @else if (filteredRecipes().length === 0) {
+          <div class="alert alert-info">Não existem receitas para apresentar.</div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Receita</th>
+                  <th>Autor</th>
+                  <th>Duração</th>
+                  <th>Dificuldade</th>
+                  <th>Estado</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (recipe of filteredRecipes(); track recipe.id) {
+                  <tr>
+                    <td>{{ recipe.title }}</td>
+
+                    <td>{{ recipe.authorName }}</td>
+
+                    <td>{{ recipe.durationInMinutes }} min</td>
+
+                    <td>{{ formatDifficulty(recipe.difficulty) }}</td>
+
+                    <td>
+                      <span
+                        class="badge"
+                        [class.bg-success]="recipe.status === 'Approved'"
+                        [class.bg-warning]="recipe.status === 'Pending'"
+                        [class.text-dark]="recipe.status === 'Pending'"
+                        [class.bg-danger]="recipe.status === 'Rejected'"
+                      >
+                        {{ formatStatus(recipe.status) }}
+                      </span>
+
+                      @if (recipe.rejectionReason) {
+                        <small class="d-block text-muted mt-1">
+                          {{ recipe.rejectionReason }}
+                        </small>
+                      }
+                    </td>
+
+                    <td>
+                      <div class="d-flex flex-wrap gap-2">
+                        @if (recipe.status === 'Approved') {
+                          <a
+                            class="btn btn-sm btn-outline-secondary"
+                            [routerLink]="['/recipes', recipe.id]"
+                          >
+                            Ver
+                          </a>
+                        }
+
+                        @if (!busy()) {
+                          <a
+                            class="btn btn-sm btn-outline-primary"
+                            [routerLink]="['/admin/recipes/edit', recipe.id]"
+                          >
+                            Editar
+                          </a>
+                        } @else {
+                          <button type="button" class="btn btn-sm btn-outline-primary" disabled>
+                            Editar
+                          </button>
+                        }
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-danger"
+                          [disabled]="busy()"
+                          (click)="deleteRecipe(recipe)"
+                        >
+                          @if (deletingId() === recipe.id) {
+                            A eliminar...
+                          } @else {
+                            Eliminar
+                          }
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </details>
+
+    <!-- Área de aprovação e rejeição -->
+    <h3 class="mb-3">Receitas a aguardar aprovação</h3>
 
     @if (loading()) {
       <p>A carregar receitas pendentes...</p>
@@ -104,7 +249,7 @@
               <button
                 type="button"
                 class="btn btn-success"
-                [disabled]="approvingId() !== null || rejectingId() !== null"
+                [disabled]="busy()"
                 (click)="approveRecipe(recipe.id)"
               >
                 @if (approvingId() === recipe.id) {
@@ -117,7 +262,7 @@
               <button
                 type="button"
                 class="btn btn-outline-danger"
-                [disabled]="approvingId() !== null || rejectingId() !== null"
+                [disabled]="busy()"
                 (click)="openRejectForm(recipe.id)"
               >
                 Rejeitar receita
@@ -143,7 +288,7 @@
                   <button
                     type="button"
                     class="btn btn-danger"
-                    [disabled]="!rejectReason.trim() || rejectingId() !== null"
+                    [disabled]="!rejectReason.trim() || busy()"
                     (click)="rejectRecipe(recipe.id)"
                   >
                     @if (rejectingId() === recipe.id) {

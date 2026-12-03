@@ -31,6 +31,20 @@ public static class RecipeSeed
             ("Carla Silva", "carla.seed@recipeplatform.example")
         };
 
+        // Verificar se os autores de demonstração já foram criados
+        var seedEmails = authorData
+            .Select(author => author.Item2)
+            .ToArray();
+
+        var existingSeedAuthors = await context.Users
+            .CountAsync(user => seedEmails.Contains(user.Email));
+
+        // A existência dos três autores indica que o Seed já foi executado
+        if (existingSeedAuthors == seedEmails.Length)
+        {
+            return;
+        }
+
         var authors = new List<User>();
 
         foreach (var (name, email) in authorData)

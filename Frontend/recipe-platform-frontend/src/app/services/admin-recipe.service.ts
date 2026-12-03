@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { PendingRevision } from '../models/pending-revision';
 import { PendingRecipe } from '../models/pending-recipe';
+import { AdminRecipe } from '../models/admin-recipe';
+import { SubmitRecipe } from '../models/submit-recipe';
 
 @Injectable({
   providedIn: 'root',
@@ -45,5 +47,25 @@ export class AdminRecipeService {
     return this.http.post<{ message: string }>(`${this.apiUrl}/revisions/${revisionId}/reject`, {
       reason,
     });
+  }
+
+  // Consultar todas as receitas da plataforma
+  getAll(): Observable<AdminRecipe[]> {
+    return this.http.get<AdminRecipe[]>(this.apiUrl);
+  }
+
+  // Consultar os dados de uma receita para edição
+  getForEdit(id: number): Observable<SubmitRecipe> {
+    return this.http.get<SubmitRecipe>(`${this.apiUrl}/${id}`);
+  }
+
+  // Editar diretamente uma receita
+  update(id: number, data: SubmitRecipe): Observable<{ message: string }> {
+    return this.http.put<{ message: string }>(`${this.apiUrl}/${id}`, data);
+  }
+
+  // Eliminar uma receita
+  delete(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/${id}`);
   }
 }

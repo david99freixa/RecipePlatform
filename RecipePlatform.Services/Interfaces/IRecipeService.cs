@@ -33,7 +33,20 @@ public interface IRecipeService
     // Consultar uma receita pertencente ao utilizador
     Recipe? GetMyRecipeByIdWithDetails(int recipeId, int authorId);
 
+    // Consultar todas as receitas para administração
+    List<AdminRecipeDto> GetAllForAdmin();
 
+    // Consultar os dados de uma receita para edição administrativa
+    SubmitRecipeDto? GetForAdminEdit(int id);
+
+    // Editar diretamente uma receita como administrador
+    bool UpdateForAdmin(int id, SubmitRecipeDto dto);
+
+    // Eliminar uma receita como administrador
+    bool DeleteForAdmin(int id);
+
+    // Eliminar uma receita rejeitada pertencente ao autor
+    bool DeleteForAuthor(int id, int authorId);
 }
 
 

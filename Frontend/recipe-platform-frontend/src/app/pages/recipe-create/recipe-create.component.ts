@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { RecipeService } from '../../services/recipe.service';
 import { RecipeCategory } from '../../models/recipe-category';
 import { RecipeIngredientInput, RecipeStepInput, SubmitRecipe } from '../../models/submit-recipe';
+import { AdminRecipeService } from '../../services/admin-recipe.service';
 
 @Component({
   selector: 'app-recipe-create',
@@ -19,6 +20,7 @@ export class RecipeCreateComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly recipeService = inject(RecipeService);
   private readonly route = inject(ActivatedRoute);
+  private readonly adminRecipeService = inject(AdminRecipeService);
 
   readonly categories = signal<RecipeCategory[]>([]);
   readonly validatedIngredients = signal<Ingredient[]>([]);
@@ -26,6 +28,8 @@ export class RecipeCreateComponent implements OnInit {
   readonly error = signal('');
   readonly submittedId = signal<number | null>(null);
 
+  // Identificar uma edição administrativa
+  readonly adminEditMode = signal(false);
   // Controlar se estamos a criar ou editar
   readonly editMode = signal(false);
   readonly editId = signal<number | null>(null);
@@ -55,20 +59,24 @@ export class RecipeCreateComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    // Carregar as sugestões para criação e edição de receitas
+    // Identificar o modo de edição pela configuração da rota
+    this.adminEditMode.set(this.route.snapshot.data['adminEdit'] === true);
+
+    // Carregar as sugestões de ingredientes
     if (this.auth.currentUser()) {
       this.loadValidatedIngredients();
     }
+
     // Verificar se a rota contém o ID de uma receita
     const idText = this.route.snapshot.paramMap.get('id');
 
     if (idText === null) {
-      // Sem ID: formulário de criação
+      // Formulário de criação
       this.loadCategories();
       return;
     }
 
-    // Com ID: formulário de edição
+    // Formulário de edição
     this.editMode.set(true);
 
     const id = Number(idText);
@@ -80,9 +88,72 @@ export class RecipeCreateComponent implements OnInit {
 
     this.editId.set(id);
 
-    if (this.auth.currentUser()) {
+    if (!this.auth.currentUser()) {
+      return;
+    }
+
+    // Escolher o tipo de edição
+    if (this.adminEditMode()) {
+      if (this.auth.currentUser()?.role !== 'Admin') {
+        this.error.set('Não tens permissão para editar esta receita.');
+        return;
+      }
+
+      this.loadRecipeForAdminEdit(id);
+    } else {
       this.loadRecipeForEdit(id);
     }
+  }
+
+  // Carregar uma receita para edição administrativa
+  loadRecipeForAdminEdit(id: number): void {
+    this.loadingEdit.set(true);
+    this.editReady.set(false);
+    this.error.set('');
+
+    forkJoin({
+      detail: this.adminRecipeService.getForEdit(id),
+      categories: this.recipeService.getCategories(),
+    }).subscribe({
+      next: ({ detail, categories }) => {
+        this.categories.set(categories);
+
+        // Preencher os dados principais
+        this.title = detail.title;
+        this.description = detail.description;
+        this.durationInMinutes = detail.durationInMinutes;
+        this.difficulty = detail.difficulty;
+
+        // Preencher as categorias
+        this.categoryIds = [...detail.categoryIds];
+
+        // Preencher os ingredientes
+        this.ingredients = detail.ingredients.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          unit: item.unit,
+        }));
+
+        // Preencher os passos pela ordem correta
+        this.steps = [...detail.steps]
+          .sort((a, b) => a.order - b.order)
+          .map((step) => ({
+            title: step.title,
+            description: step.description,
+          }));
+
+        this.editReady.set(true);
+        this.loadingEdit.set(false);
+      },
+
+      error: (err) => {
+        console.error('Erro ao carregar receita:', err);
+
+        this.error.set(err.error?.message ?? 'Não foi possível carregar a receita para edição.');
+
+        this.loadingEdit.set(false);
+      },
+    });
   }
 
   loadCategories(): void {
@@ -224,6 +295,12 @@ export class RecipeCreateComponent implements OnInit {
       return;
     }
 
+    // Impedir edição administrativa sem permissões
+    if (this.adminEditMode() && this.auth.currentUser()?.role !== 'Admin') {
+      this.error.set('Não tens permissão para esta operação.');
+      return;
+    }
+
     if (this.editMode() && !this.editReady()) {
       return;
     }
@@ -260,11 +337,18 @@ export class RecipeCreateComponent implements OnInit {
 
     const id = this.editId();
 
-    // Criar uma receita OU submeter uma revisão
+    // Escolher entre criação, revisão e edição administrativa
     const request$ =
       id === null
-        ? this.recipeService.submitRecipe(data).pipe(map((response) => response.id))
-        : this.recipeService.submitRevision(id, data).pipe(map((response) => response.revisionId));
+        ? // Criar uma receita
+          this.recipeService.submitRecipe(data).pipe(map((response) => response.id))
+        : this.adminEditMode()
+          ? // Editar diretamente como administrador
+            this.adminRecipeService.update(id, data).pipe(map(() => id))
+          : // Submeter uma nova revisão
+            this.recipeService
+              .submitRevision(id, data)
+              .pipe(map((response) => response.revisionId));
 
     request$.subscribe({
       next: (savedId) => {
