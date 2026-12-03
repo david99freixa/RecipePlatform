@@ -1,0 +1,97 @@
+
+
+/* Cabeçalho e informações principais */
+.recipe-heading {
+  background: #fff;
+  border: 1px solid var(--rp-border);
+  border-top: 5px solid var(--rp-soft-green);
+  border-radius: 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.recipe-heading h1 {
+  color: var(--rp-green);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  overflow-wrap: anywhere;
+}
+.recipe-heading-info > p:not(.text-muted) {
+  max-width: 70ch;
+  font-size: 1.05rem;
+}
+.recipe-heading h3 {
+  font-size: 1rem;
+  margin-top: 1rem;
+}
+.recipe-heading .badge {
+  font-size: .85rem;
+  padding: .5rem .75rem;
+  border-radius: 2rem;
+}
+/* Duas colunas para ler a receita enquanto se cozinha */
+.recipe-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.recipe-panel {
+  background: #fff;
+  border: 1px solid var(--rp-border);
+  border-radius: 1rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.recipe-panel h3 {
+  color: var(--rp-green);
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+.recipe-content .list-group {
+  margin-bottom: 0 !important;
+}
+.recipe-content .list-group-item {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rp-border);
+  padding: .85rem .25rem;
+}
+.recipe-content .list-group-item:last-child { border-bottom: 0; }
+.preparation-panel .list-group-numbered > .list-group-item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: .75rem;
+}
+.preparation-panel .list-group-numbered > .list-group-item::before {
+  grid-row: span 2;
+  background: var(--rp-green);
+  color: #fff;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 600;
+}
+.preparation-panel .list-group-item p { grid-column: 2; }
+.rating-panel .card, .comments-panel .card {
+  background: #fafbf8;
+}
+.comments-panel .card-body { padding: 1rem 1.25rem; }
+.comments-panel .d-flex { flex-wrap: wrap; }
+.rating-panel .btn-link { min-width: 2rem; }
+@media (max-width: 767.98px) {
+  .recipe-content { grid-template-columns: 1fr; }
+}
+
+/* Fotografia e informações principais lado a lado. */
+.recipe-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+}
+.recipe-heading-info { min-width: 0; }
+.recipe-detail-image { aspect-ratio: 4 / 3; }
+@media (max-width: 767.98px) {
+  .recipe-heading { grid-template-columns: 1fr; }
+}

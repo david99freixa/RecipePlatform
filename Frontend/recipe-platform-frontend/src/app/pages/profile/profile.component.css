@@ -28,3 +28,8 @@
     width: 100%;
   }
 }
+
+/* Destacar os dados da conta */
+h1, h4, h5 { color: var(--rp-green); }
+.card { border-top: 4px solid var(--rp-soft-green); }
+.card-body { padding: 1.5rem; }

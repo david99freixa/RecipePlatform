@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RecipePlatform.Services.DTOs;
 using RecipePlatform.Services.Interfaces;
@@ -32,6 +32,7 @@ public class AdminRecipesController : ControllerBase
         {
             Id = recipe.Id,
             Title = recipe.Title,
+            ImageUrl = recipe.ImageUrl,
             Description = recipe.Description,
             AuthorName = recipe.Author.Name,
             DurationInMinutes = recipe.DurationInMinutes,
@@ -123,6 +124,8 @@ public class AdminRecipesController : ControllerBase
                 RecipeId = revision.RecipeId,
 
                 Title = revision.Title,
+
+                ImageUrl = revision.ImageUrl,
                 Description = revision.Description,
                 AuthorName = revision.Recipe.Author.Name,
                 DurationInMinutes = revision.DurationInMinutes,

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RecipePlatform.Data;
 using RecipePlatform.Domain.Entities;
@@ -311,6 +311,20 @@ public static class RecipeSeed
             var recipe = new Recipe
             {
                 Title = example.Title,
+                ImageUrl = example.Title switch
+                {
+                    "Panquecas de Aveia" => "/images/recipes/panquecas-de-aveia.webp",
+                    "Massa com Atum e Tomate" => "/images/recipes/massa-com-atum-e-tomate.webp",
+                    "Sopa de Legumes" => "/images/recipes/sopa-de-legumes.webp",
+                    "Arroz de Frango" => "/images/recipes/arroz-de-frango.webp",
+                    "Omelete de Espinafres" => "/images/recipes/omelete-de-espinafres.webp",
+                    "Bolo de Iogurte" => "/images/recipes/bolo-de-iogurte.webp",
+                    "Salada de Grão" => "/images/recipes/salada-de-grao.webp",
+                    "Salmão no Forno" => "/images/recipes/salmao-no-forno.webp",
+                    "Creme de Abóbora" => "/images/recipes/creme-de-abobora.webp",
+                    "Tostas de Abacate" => "/images/recipes/tostas-de-abacate.webp",
+                    _ => null
+                },
                 Description = example.Description,
                 DurationInMinutes = example.Minutes,
                 Difficulty = example.Difficulty,

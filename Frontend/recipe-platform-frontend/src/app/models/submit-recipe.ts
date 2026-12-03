@@ -12,6 +12,7 @@ export interface RecipeStepInput {
 
 export interface SubmitRecipe {
   title: string;
+  imageUrl?: string | null;
   description: string;
   durationInMinutes: number;
   difficulty: number;

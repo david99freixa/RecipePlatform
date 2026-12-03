@@ -95,4 +95,29 @@ public class RecipeSubmissionTests
         Assert.True(Assert.Single(recipe.RecipeIngredients).Ingredient.IsValidated);
         _unit.Verify(u => u.SaveChanges(), Times.Once());
     }
+    [Theory]
+    [InlineData("http://example.com/image.png")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("//example.com/image.png")]
+    public void SubmitRecipe_InvalidImage_Throws(string imageUrl)
+    {
+        var dto = RecipeTestData.ValidDto();
+        dto.ImageUrl = imageUrl;
+        Assert.Throws<ArgumentException>(() => _service.SubmitRecipe(dto, 2));
+        _unit.Verify(u => u.SaveChanges(), Times.Never());
+    }
+
+    [Theory]
+    [InlineData("https://example.com/image.png", "https://example.com/image.png")]
+    [InlineData("/images/recipes/arroz-de-frango.webp", "/images/recipes/arroz-de-frango.webp")]
+    [InlineData("   ", null)]
+    public void SubmitRecipe_ValidOptionalImage_SavesImage(string imageUrl, string? expected)
+    {
+        var dto = RecipeTestData.ValidDto();
+        dto.ImageUrl = imageUrl;
+        _service.SubmitRecipe(dto, 2);
+        _recipes.Verify(r => r.Create(It.Is<Recipe>(recipe => recipe.ImageUrl == expected)), Times.Once());
+        _unit.Verify(u => u.SaveChanges(), Times.Once());
+    }
+
 }

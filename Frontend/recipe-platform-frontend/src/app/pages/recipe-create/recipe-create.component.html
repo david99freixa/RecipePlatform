@@ -102,6 +102,27 @@
           ></textarea>
         </div>
 
+        <!-- Fotografia opcional da receita -->
+        <div class="mb-3">
+          <label for="imageUrl" class="form-label">Fotografia da receita (opcional)</label>
+          <input
+            id="imageUrl"
+            type="text"
+            class="form-control"
+            name="imageUrl"
+            [(ngModel)]="imageUrl"
+            maxlength="2048"
+            placeholder="https://exemplo.pt/fotografia.jpg"
+          />
+          <div class="form-text">Indica o endereço HTTPS de uma imagem que tenhas autorização para utilizar. Deixa em branco para remover a fotografia.</div>
+          @if (imageUrl.trim() && !hasValidImage()) {
+            <div class="text-danger small mt-1">O endereço da imagem não é válido.</div>
+          }
+          @if (hasValidImage()) {
+            <app-recipe-image class="recipe-review-image mt-3" [imageUrl]="imageUrl" [recipeTitle]="title" />
+          }
+        </div>
+
         <div class="row g-3">
           <div class="col-md-6">
             <label class="form-label">Duração (minutos)</label>

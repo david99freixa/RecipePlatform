@@ -1,3 +1,4 @@
+import { RecipeImageComponent } from '../../shared/recipe-image/recipe-image.component';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RecipeNotificationService } from '../../services/recipe-notification.service';
@@ -8,7 +9,7 @@ import { MyRecipe } from '../../models/my-recipe';
 @Component({
   selector: 'app-my-recipes',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RecipeImageComponent, RouterLink],
   templateUrl: './my-recipes.component.html',
   styleUrl: './my-recipes.component.css',
 })

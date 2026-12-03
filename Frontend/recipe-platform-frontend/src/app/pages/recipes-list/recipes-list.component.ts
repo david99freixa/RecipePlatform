@@ -1,3 +1,4 @@
+import { RecipeImageComponent } from '../../shared/recipe-image/recipe-image.component';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -8,7 +9,7 @@ import { RecipeCategory } from '../../models/recipe-category';
 @Component({
   selector: 'app-recipes-list',
   standalone: true,
-  imports: [RouterLink, FormsModule],
+  imports: [RecipeImageComponent, RouterLink, FormsModule],
   templateUrl: './recipes-list.component.html',
   styleUrl: './recipes-list.component.css'
 })

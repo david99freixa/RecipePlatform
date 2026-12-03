@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RecipePlatform.Domain.Entities;
 
@@ -9,6 +9,9 @@ public class RecipeRevisionConfiguration : IEntityTypeConfiguration<RecipeRevisi
     public void Configure(EntityTypeBuilder<RecipeRevision> builder)
     {
         // Relação entre RecipeRevision e Recipe
+
+        // A imagem é opcional e tem um limite de tamanho.
+        builder.Property(revision => revision.ImageUrl).HasMaxLength(2048);
 
         builder.HasOne(revision => revision.Recipe)
             .WithMany(recipe => recipe.Revisions)

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-label="Receita sem fotografia">
+  <rect width="960" height="600" fill="#e9eee5"/>
+  <circle cx="480" cy="265" r="133" fill="#faf7f0" stroke="#527a60" stroke-width="6"/>
+  <circle cx="480" cy="265" r="94" fill="none" stroke="#b4c6b6" stroke-width="3"/>
+  <g stroke="#244b38" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M305 180v73q0 26 26 26t26-26v-73 M331 180v180 M637 360V180q-35 22-35 82h35"/>
+    <path d="M448 272q-28-59 32-76 25 62-32 76 M448 272q58-33 86 13-54 25-86-13 M448 272l-16 46" stroke-width="6"/>
+  </g>
+  <text x="480" y="462" text-anchor="middle" font-family="system-ui,sans-serif" font-size="25" fill="#244b38" font-weight="600">RecipePlatform</text>
+  <text x="480" y="497" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#527a60">Receita sem fotografia</text>
+</svg>

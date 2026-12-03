@@ -1,0 +1,9 @@
+
+
+/* Os estados e avisos mantêm as cores do Bootstrap */
+h1, .card-title { color: var(--rp-green); }
+.card { border-top: 4px solid var(--rp-soft-green); }
+.card-body { padding: 1.5rem; }
+.card-title, .alert { overflow-wrap: anywhere; }
+.card .btn { margin-bottom: .2rem; }
+.container > .d-flex { flex-wrap: wrap; gap: .75rem; }

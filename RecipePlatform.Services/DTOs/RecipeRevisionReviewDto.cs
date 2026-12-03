@@ -1,4 +1,4 @@
-﻿namespace RecipePlatform.Services.DTOs;
+namespace RecipePlatform.Services.DTOs;
 
 public class RecipeRevisionReviewDto
 {
@@ -6,6 +6,8 @@ public class RecipeRevisionReviewDto
     public int RecipeId { get; set; }
 
     public string Title { get; set; } = string.Empty;
+
+    public string? ImageUrl { get; set; }
     public string Description { get; set; } = string.Empty;
     public string AuthorName { get; set; } = string.Empty;
 

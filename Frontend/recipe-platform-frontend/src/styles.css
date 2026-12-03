@@ -1,8 +1,98 @@
-/* Importa os estilos do Bootstrap */
+/* Importar o Bootstrap antes dos estilos da aplicação */
 @import "bootstrap/dist/css/bootstrap.min.css";
 
-/* Define o aspeto geral da aplicação */
+/* Cores comuns a todas as páginas */
+:root {
+  --rp-green: #244b38;
+  --rp-green-hover: #193b2b;
+  --rp-soft-green: #527a60;
+  --rp-cream: #faf7f0;
+  --rp-terracotta: #b85c32;
+  --rp-text: #26382e;
+  --rp-border: #dedfd5;
+
+  --bs-body-bg: var(--rp-cream);
+  --bs-body-color: var(--rp-text);
+  --bs-primary: var(--rp-green);
+  --bs-primary-rgb: 36, 75, 56;
+  --bs-link-color: var(--rp-green);
+  --bs-link-hover-color: var(--rp-green-hover);
+  --bs-link-color-rgb: 36, 75, 56;
+  --bs-link-hover-color-rgb: 25, 59, 43;
+}
+
 body {
-    background-color: #f8f9fa;
-    color: #212529;
+  background-color: var(--rp-cream);
+  color: var(--rp-text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+/* Personalizar os botões principais do Bootstrap */
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--rp-green);
+  --bs-btn-border-color: var(--rp-green);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--rp-green-hover);
+  --bs-btn-hover-border-color: var(--rp-green-hover);
+  --bs-btn-active-bg: var(--rp-green-hover);
+  --bs-btn-active-border-color: var(--rp-green-hover);
+  --bs-btn-disabled-bg: var(--rp-soft-green);
+  --bs-btn-disabled-border-color: var(--rp-soft-green);
+  --bs-btn-focus-shadow-rgb: 36, 75, 56;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--rp-green);
+  --bs-btn-border-color: var(--rp-green);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--rp-green);
+  --bs-btn-hover-border-color: var(--rp-green);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--rp-green-hover);
+  --bs-btn-active-border-color: var(--rp-green-hover);
+  --bs-btn-disabled-color: var(--rp-green);
+  --bs-btn-disabled-border-color: var(--rp-green);
+  --bs-btn-focus-shadow-rgb: 36, 75, 56;
+}
+
+.btn {
+  border-radius: 0.6rem;
+  font-weight: 500;
+}
+
+/* Cartões e campos dos formulários */
+.card {
+  --bs-card-bg: #fff;
+  --bs-card-border-color: var(--rp-border);
+  --bs-card-border-radius: 1rem;
+  --bs-card-inner-border-radius: calc(1rem - 1px);
+  --bs-card-cap-bg: #f2f4ee;
+}
+
+.form-control, .form-select {
+  background-color: #fff;
+  border-color: #bfc9bf;
+  border-radius: 0.6rem;
+}
+
+.form-label {
+  font-weight: 500;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--rp-soft-green);
+  box-shadow: 0 0 0 0.2rem rgba(36, 75, 56, 0.16);
+}
+
+/* Manter uma indicação de foco para navegação com teclado */
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }

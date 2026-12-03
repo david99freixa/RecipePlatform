@@ -1,0 +1,9 @@
+
+
+/* Cartões de favoritos com o mesmo estilo da página inicial */
+h1, .card-title { color: var(--rp-green); }
+.card { border-top: 4px solid var(--rp-soft-green); }
+.card-body { padding: 1.5rem; }
+.card-title { overflow-wrap: anywhere; }
+.card-body > p { margin-bottom: .65rem; }
+.card-body > .d-flex:last-child { padding-top: 1rem; }

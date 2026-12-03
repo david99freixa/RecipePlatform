@@ -34,6 +34,11 @@
       @for (recipe of recipes(); track recipe.id) {
         <div class="col-12 col-md-6">
           <div class="card h-100 shadow-sm">
+            <app-recipe-image
+              class="recipe-card-image"
+              [imageUrl]="recipe.imageUrl"
+              [recipeTitle]="recipe.title"
+            />
             <div class="card-body">
               <h4 class="card-title">
                 {{ recipe.title }}
@@ -136,11 +141,21 @@
                 }
 
                 @case ('Approved') {
-                  <div class="alert alert-success mt-3 mb-0">
-                    <strong>Última alteração aprovada</strong>
+                  @if (!isRejectionDismissed(recipe)) {
+                    <div class="alert alert-success alert-dismissible mt-3 mb-0">
+                      <!-- Dispensar o aviso de aprovação -->
+                      <button
+                        type="button"
+                        class="btn-close"
+                        aria-label="Fechar aviso de aprovação"
+                        (click)="dismissRejection(recipe)"
+                      ></button>
 
-                    <p class="mt-2 mb-0">As alterações que submeteste foram aprovadas.</p>
-                  </div>
+                      <strong>Última alteração aprovada</strong>
+
+                      <p class="mt-2 mb-0">As alterações que submeteste foram aprovadas.</p>
+                    </div>
+                  }
                 }
 
                 @case ('Rejected') {

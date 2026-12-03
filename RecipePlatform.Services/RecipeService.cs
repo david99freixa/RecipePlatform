@@ -1,4 +1,4 @@
-﻿using RecipePlatform.Domain.Entities;
+using RecipePlatform.Domain.Entities;
 using RecipePlatform.Domain.Enums;
 using RecipePlatform.Domain.Interfaces;
 using RecipePlatform.Services.DTOs;
@@ -135,6 +135,7 @@ public class RecipeService : IRecipeService
         var recipe = new Recipe
         {
             Title = dto.Title.Trim(),
+            ImageUrl = RecipeImage.Normalize(dto.ImageUrl),
             Description = dto.Description.Trim(),
             DurationInMinutes = dto.DurationInMinutes,
             Difficulty = dto.Difficulty,
@@ -341,6 +342,7 @@ public class RecipeService : IRecipeService
             {
                 Id = recipe.Id,
                 Title = recipe.Title,
+                ImageUrl = recipe.ImageUrl,
                 AuthorName = recipe.Author.Name,
                 DurationInMinutes = recipe.DurationInMinutes,
                 Difficulty = recipe.Difficulty.ToString(),
@@ -364,6 +366,7 @@ public class RecipeService : IRecipeService
         return new SubmitRecipeDto
         {
             Title = recipe.Title,
+            ImageUrl = recipe.ImageUrl,
             Description = recipe.Description,
             DurationInMinutes = recipe.DurationInMinutes,
             Difficulty = recipe.Difficulty,
@@ -419,6 +422,7 @@ public class RecipeService : IRecipeService
 
         // 1. Atualizar os dados principais
         recipe.Title = updated.Title;
+        recipe.ImageUrl = updated.ImageUrl;
         recipe.Description = updated.Description;
         recipe.DurationInMinutes = updated.DurationInMinutes;
         recipe.Difficulty = updated.Difficulty;

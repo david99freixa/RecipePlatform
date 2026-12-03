@@ -1,4 +1,4 @@
-﻿using RecipePlatform.Domain.Entities;
+using RecipePlatform.Domain.Entities;
 using RecipePlatform.Domain.Enums;
 using RecipePlatform.Domain.Interfaces;
 using RecipePlatform.Services.DTOs;
@@ -166,6 +166,7 @@ public class RecipeRevisionService : IRecipeRevisionService
         {
             RecipeId = recipeId,
             Title = dto.Title.Trim(),
+            ImageUrl = RecipeImage.Normalize(dto.ImageUrl),
             Description = dto.Description.Trim(),
             DurationInMinutes = dto.DurationInMinutes,
             Difficulty = dto.Difficulty,
@@ -263,6 +264,7 @@ public class RecipeRevisionService : IRecipeRevisionService
 
         // 3. Atualizar os dados principais da receita
         recipe.Title = revision.Title;
+        recipe.ImageUrl = revision.ImageUrl;
         recipe.Description = revision.Description;
         recipe.DurationInMinutes = revision.DurationInMinutes;
         recipe.Difficulty = revision.Difficulty;

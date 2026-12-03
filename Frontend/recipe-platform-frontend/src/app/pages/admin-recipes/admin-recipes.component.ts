@@ -1,3 +1,4 @@
+import { RecipeImageComponent } from '../../shared/recipe-image/recipe-image.component';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +13,7 @@ import { RecipeNotificationService } from '../../services/recipe-notification.se
 @Component({
   selector: 'app-admin-recipes',
   standalone: true,
-  imports: [RouterLink, FormsModule],
+  imports: [RecipeImageComponent, RouterLink, FormsModule],
   templateUrl: './admin-recipes.component.html',
   styleUrl: './admin-recipes.component.css',
 })

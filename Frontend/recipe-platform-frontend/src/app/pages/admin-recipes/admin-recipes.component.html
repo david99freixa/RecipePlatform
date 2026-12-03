@@ -199,6 +199,7 @@
 
             <p class="text-muted">Autor: {{ recipe.authorName }}</p>
 
+            <app-recipe-image class="recipe-review-image mb-3" [imageUrl]="recipe.imageUrl" [recipeTitle]="recipe.title" />
             <p>{{ recipe.description }}</p>
 
             <p>

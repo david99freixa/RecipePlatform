@@ -107,7 +107,7 @@ public class RecipeRevisionServiceTests
         var ingredient = new Ingredient { Id = 2, Title = "Ovos" };
         var revision = new RecipeRevision
         {
-            Id = 9, RecipeId = 1, Status = Status.Pending, Title = "Alterada", Description = "Nova descrição", DurationInMinutes = 20,
+            Id = 9, RecipeId = 1, Status = Status.Pending, Title = "Alterada", Description = "Nova descrição", DurationInMinutes = 20, ImageUrl = "https://example.com/new.png",
             Categories = new() { new() { CategoryId = 1 } },
             Ingredients = new() { new() { IngredientId = 2, Quantity = 3, Unit = IngredientUnit.Units } },
             Steps = new() { new() { Order = 1, Title = "Preparar", Description = "Misturar" } }
@@ -116,6 +116,7 @@ public class RecipeRevisionServiceTests
         _ingredients.Setup(r => r.GetById(2)).Returns(ingredient);
         Assert.True(_service.Approve(9));
         Assert.Equal("Alterada", _recipe.Title);
+        Assert.Equal("https://example.com/new.png", _recipe.ImageUrl);
         Assert.Equal(Status.Approved, revision.Status);
         Assert.Equal(Status.Approved, _recipe.Status);
         Assert.Equal(1, Assert.Single(_recipe.Categories).Id);
@@ -125,4 +126,24 @@ public class RecipeRevisionServiceTests
         Assert.Equal(2, _recipe.AuthorId);
         _unit.Verify(u => u.SaveChanges(), Times.Once());
     }
+    [Fact]
+    public void Submit_NewImage_PreservesPublicImageUntilApproval()
+    {
+        _recipe.ImageUrl = "https://example.com/original.png";
+        var dto = RecipeTestData.ValidDto();
+        dto.ImageUrl = "https://example.com/new.png";
+        _service.Submit(1, 2, dto);
+        Assert.Equal("https://example.com/original.png", _recipe.ImageUrl);
+        _revisions.Verify(r => r.Create(It.Is<RecipeRevision>(rev => rev.ImageUrl == dto.ImageUrl && rev.Status == Status.Pending)), Times.Once());
+    }
+
+    [Fact]
+    public void Submit_InvalidImage_Throws()
+    {
+        var dto = RecipeTestData.ValidDto();
+        dto.ImageUrl = "http://example.com/image.png";
+        Assert.Throws<ArgumentException>(() => _service.Submit(1, 2, dto));
+        _unit.Verify(u => u.SaveChanges(), Times.Never());
+    }
+
 }

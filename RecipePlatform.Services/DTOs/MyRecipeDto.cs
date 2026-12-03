@@ -1,10 +1,12 @@
-﻿namespace RecipePlatform.Services.DTOs;
+namespace RecipePlatform.Services.DTOs;
 
 public class MyRecipeDto
 {
     public int Id { get; set; }
 
     public string Title { get; set; } = string.Empty;
+
+    public string? ImageUrl { get; set; }
 
     public string Description { get; set; } = string.Empty;
 

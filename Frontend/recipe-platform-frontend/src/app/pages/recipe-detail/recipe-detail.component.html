@@ -1,4 +1,4 @@
-<div class="container py-5">
+<div class="container py-4 recipe-detail">
   <!-- Voltar à listagem -->
   <a routerLink="/" class="btn btn-outline-secondary mb-4"> Voltar às receitas </a>
 
@@ -10,6 +10,8 @@
     </div>
   } @else if (recipe(); as item) {
     <!-- Informações principais -->
+    <header class="recipe-heading mb-4">
+      <div class="recipe-heading-info">
     <h1>{{ item.title }}</h1>
 
     <p class="text-muted">Receita de {{ item.authorName }}</p>
@@ -76,8 +78,14 @@
       }
     </div>
 
-    <!-- Ingredientes -->
-    <h3>Ingredientes</h3>
+      </div>
+      <app-recipe-image class="recipe-detail-image" [imageUrl]="item.imageUrl" [recipeTitle]="item.title" [eager]="true" />
+    </header>
+
+    <!-- Ingredientes e preparação lado a lado em ecrãs maiores -->
+    <div class="recipe-content mb-4">
+      <section class="recipe-panel ingredients-panel">
+        <h3>Ingredientes</h3>
 
     <ul class="list-group mb-4">
       @for (ingredient of item.ingredients; track ingredient.name) {
@@ -87,8 +95,10 @@
       }
     </ul>
 
-    <!-- Passos -->
-    <h3>Modo de preparação</h3>
+      </section>
+      <section class="recipe-panel preparation-panel">
+        <!-- Passos -->
+        <h3>Modo de preparação</h3>
 
     <ol class="list-group list-group-numbered mb-4">
       @for (step of item.steps; track step.order) {
@@ -99,7 +109,11 @@
       }
     </ol>
 
+      </section>
+    </div>
+
     <!-- Avaliações -->
+    <section class="recipe-panel rating-panel mb-4">
     <h3>Avaliações</h3>
 
     @if (item.averageRating !== null) {
@@ -178,7 +192,10 @@
       }
     </div>
 
+    </section>
+
     <!-- Comentários -->
+    <section class="recipe-panel comments-panel">
     <h3 class="mb-3">Comentários</h3>
 
     <!-- Mensagens de resultado -->
@@ -306,7 +323,8 @@
         </div>
       </div>
     } @empty {
-      <p>Ainda não existem comentários nesta receita.</p>
+      <p class="text-muted mb-0">Ainda não existem comentários nesta receita.</p>
     }
+    </section>
   }
 </div>

@@ -5,6 +5,7 @@ export interface RecipeSummary {
 
   // Nome da receita
   title: string;
+  imageUrl?: string | null;
 
   // Nome do autor
   authorName: string;

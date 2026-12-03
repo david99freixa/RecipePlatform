@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using RecipePlatform.Services.DTOs;
 using RecipePlatform.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -32,6 +32,7 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
                 {
                     Id = recipe.Id,
                     Title = recipe.Title,
+                    ImageUrl = recipe.ImageUrl,
                     AuthorName = recipe.Author.Name,
                     DurationInMinutes = recipe.DurationInMinutes,
                     Difficulty = recipe.Difficulty.ToString()
@@ -94,6 +95,7 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
             {
                 Id = recipe.Id,
                 Title = recipe.Title,
+                ImageUrl = recipe.ImageUrl,
                 Description = recipe.Description,
                 DurationInMinutes = recipe.DurationInMinutes,
                 Difficulty = recipe.Difficulty.ToString(),
@@ -149,6 +151,7 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
             Id = recipe.Id,
             AuthorId = recipe.AuthorId,
             Title = recipe.Title,
+            ImageUrl = recipe.ImageUrl,
             Description = recipe.Description,
             AuthorName = recipe.Author.Name,
             DurationInMinutes = recipe.DurationInMinutes,
@@ -212,6 +215,7 @@ public class RecipesController : ControllerBase // Serve para gerir as receitas 
             Id = recipe.Id,
             AuthorId = recipe.AuthorId,
             Title = recipe.Title,
+            ImageUrl = recipe.ImageUrl,
             Description = recipe.Description,
             AuthorName = recipe.Author.Name,
             DurationInMinutes = recipe.DurationInMinutes,

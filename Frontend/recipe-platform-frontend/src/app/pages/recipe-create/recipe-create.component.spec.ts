@@ -88,4 +88,32 @@ describe('RecipeCreateComponent', () => {
     expect(admin.update).toHaveBeenCalledWith(10, expect.objectContaining({ title: 'Bolo' }));
     expect(api.submitRevision).not.toHaveBeenCalled();
   });
+
+  it('envia o endereço HTTPS da fotografia', () => {
+    const component = fixture.componentInstance;
+    fillForm(component);
+    component.imageUrl = '  https://example.com/bolo.jpg  ';
+    component.submitRecipe();
+    expect(api.submitRecipe).toHaveBeenCalledWith(expect.objectContaining({ imageUrl: 'https://example.com/bolo.jpg' }));
+  });
+
+  it('impede o envio de uma fotografia com endereço inválido', () => {
+    const component = fixture.componentInstance;
+    fillForm(component);
+    component.imageUrl = 'http://example.com/bolo.jpg';
+    component.submitRecipe();
+    expect(api.submitRecipe).not.toHaveBeenCalled();
+    expect(component.error()).toContain('HTTPS');
+  });
+
+  it('envia null quando a fotografia é removida numa revisão', () => {
+    const component = fixture.componentInstance;
+    fillForm(component);
+    component.editId.set(10);
+    component.editMode.set(true);
+    component.editReady.set(true);
+    component.imageUrl = '';
+    component.submitRecipe();
+    expect(api.submitRevision).toHaveBeenCalledWith(10, expect.objectContaining({ imageUrl: null }));
+  });
 });

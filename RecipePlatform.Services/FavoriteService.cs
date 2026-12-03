@@ -1,4 +1,4 @@
-﻿using RecipePlatform.Domain.Entities;
+using RecipePlatform.Domain.Entities;
 using RecipePlatform.Domain.Enums;
 using RecipePlatform.Domain.Interfaces;
 using RecipePlatform.Services.DTOs;
@@ -103,6 +103,7 @@ public class FavoriteService : IFavoriteService
         {
             Id = recipe.Id,
             Title = recipe.Title,
+            ImageUrl = recipe.ImageUrl,
             AuthorName = recipe.Author.Name,
             DurationInMinutes = recipe.DurationInMinutes,
             Difficulty = recipe.Difficulty.ToString()

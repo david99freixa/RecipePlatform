@@ -1,3 +1,4 @@
+import { RecipeImageComponent } from '../../shared/recipe-image/recipe-image.component';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -8,7 +9,7 @@ import { RecipeSummary } from '../../models/recipe-summary';
 @Component({
   selector: 'app-favorites',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RecipeImageComponent, RouterLink],
   templateUrl: './favorites.component.html',
   styleUrl: './favorites.component.css',
 })

@@ -1,0 +1,116 @@
+/* Manter o rodapé no fundo em páginas com pouco conteúdo */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Cabeçalho e marca */
+.site-header {
+  background-color: var(--rp-green);
+  padding: 1.15rem 0;
+}
+
+.header-inner, .site-nav, .footer-inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.header-inner, .footer-inner {
+  justify-content: space-between;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.85rem;
+  background: var(--rp-cream);
+  color: var(--rp-green);
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.brand-tagline {
+  display: block;
+  color: #e3ebe1;
+  font-size: 0.85rem;
+}
+
+.site-nav {
+  gap: 0.55rem;
+}
+
+.site-nav .btn {
+  font-size: 0.875rem;
+  padding: 0.48rem 0.8rem;
+}
+
+/* Botão de destaque sobre o fundo verde */
+.site-nav .btn-primary {
+  --bs-btn-bg: #f4d8b8;
+  --bs-btn-border-color: #f4d8b8;
+  --bs-btn-color: #26382e;
+  --bs-btn-hover-bg: #ffe8ca;
+  --bs-btn-hover-border-color: #ffe8ca;
+  --bs-btn-hover-color: #26382e;
+  --bs-btn-active-bg: #e9c79e;
+  --bs-btn-active-border-color: #e9c79e;
+  --bs-btn-active-color: #26382e;
+}
+
+.user-greeting {
+  overflow-wrap: anywhere;
+}
+
+/* Rodapé */
+.site-footer {
+  border-top: 1px solid var(--rp-border);
+  padding: 1.5rem 0;
+  background: #f1eee5;
+  color: var(--rp-green);
+  font-size: 0.9rem;
+}
+
+.footer-brand {
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 576px) {
+  .site-nav {
+    width: 100%;
+  }
+
+  .site-nav .btn {
+    flex: 1 1 auto;
+  }
+
+  .footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

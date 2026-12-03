@@ -1,0 +1,14 @@
+
+
+/* Formulário organizado por secções */
+.container { max-width: 960px; }
+h1, h4 { color: var(--rp-green); }
+.card { border-left: 4px solid var(--rp-soft-green); }
+.card-body { padding: clamp(1rem, 3vw, 1.75rem); }
+.card h4 { padding-bottom: .75rem; border-bottom: 1px solid var(--rp-border); margin-bottom: 1rem; }
+.card .border.rounded { background: #f7f8f3; }
+textarea { min-height: 6rem; }
+@media (max-width: 767.98px) {
+  .card .row .btn-outline-danger { margin-top: .25rem; }
+  form > .btn-lg { margin-bottom: .5rem; }
+}

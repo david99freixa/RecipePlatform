@@ -1,6 +1,7 @@
 export interface MyRecipe {
   id: number;
   title: string;
+  imageUrl?: string | null;
   description: string;
   durationInMinutes: number;
   difficulty: string;

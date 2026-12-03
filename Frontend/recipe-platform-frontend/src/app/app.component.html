@@ -1,14 +1,15 @@
-<header class="bg-dark text-white p-3">
-  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
-    <div>
-      <h2 class="mb-1">
-        <a routerLink="/" class="text-white text-decoration-none"> RecipePlatform </a>
-      </h2>
+<header class="site-header text-white">
+  <div class="container header-inner">
+    <!-- Identidade visual e ligação à página inicial -->
+    <a routerLink="/" class="brand text-white text-decoration-none">
+      <span class="brand-mark" aria-hidden="true">RP</span>
+      <span>
+        <span class="brand-name">RecipePlatform</span>
+        <span class="brand-tagline">Descobre e partilha receitas</span>
+      </span>
+    </a>
 
-      <p class="mb-0">Descobre e partilha receitas</p>
-    </div>
-
-    <div class="d-flex align-items-center gap-3">
+    <nav class="site-nav" aria-label="Menu principal">
       @if (auth.currentUser(); as user) {
         <!-- Mostrar apenas aos administradores -->
         @if (user.role === 'Admin') {
@@ -39,7 +40,7 @@
 
         <a routerLink="/profile" class="btn btn-outline-light"> Área pessoal </a>
 
-        <span class="small"> Olá, {{ user.name }}! </span>
+        <span class="user-greeting small">Olá, {{ user.name }}!</span>
 
         <button type="button" class="btn btn-outline-light" (click)="logout()">Logout</button>
       } @else {
@@ -47,8 +48,21 @@
 
         <a routerLink="/register" class="btn btn-primary"> Sign Up </a>
       }
-    </div>
+    </nav>
   </div>
 </header>
 
-<router-outlet />
+<main class="site-main">
+  <router-outlet />
+</main>
+
+<!-- Rodapé comum a todas as páginas -->
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <a routerLink="/" class="footer-brand">RecipePlatform</a>
+      <p class="mb-0">Projeto final · Code Developer · Rumos</p>
+    </div>
+    <span>Descobre, cozinha e partilha.</span>
+  </div>
+</footer>

@@ -4,6 +4,7 @@ export interface PendingRevision {
   revisionId: number;
   recipeId: number;
   title: string;
+  imageUrl?: string | null;
   description: string;
   authorName: string;
   durationInMinutes: number;

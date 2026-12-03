@@ -1,4 +1,4 @@
-﻿using RecipePlatform.Domain.Enums;
+using RecipePlatform.Domain.Enums;
 
 namespace RecipePlatform.Services.DTOs;
 
@@ -6,6 +6,8 @@ public class RecipeSummaryDto // Serve para representar o resumo de uma receita 
 {
     public int Id { get; set; }
     public string Title { get; set; } = string.Empty;
+
+    public string? ImageUrl { get; set; }
     public string AuthorName { get; set; } = string.Empty;
     public int DurationInMinutes { get; set; }
     public string Difficulty { get; set; } = string.Empty;
@@ -35,6 +37,7 @@ public class RecipeStepResponseDto // Serve para representar os passos de uma re
 {
     public int Order { get; set; }
     public string Title { get; set; } = string.Empty;
+
     public string Description { get; set; } = string.Empty;
 }
 

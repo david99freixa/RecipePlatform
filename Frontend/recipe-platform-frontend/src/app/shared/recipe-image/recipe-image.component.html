@@ -1,0 +1,8 @@
+<img
+  [src]="source()"
+  [alt]="recipeTitle()"
+  [attr.loading]="eager() ? 'eager' : 'lazy'"
+  decoding="async"
+  referrerpolicy="no-referrer"
+  (error)="useFallback($event)"
+/>

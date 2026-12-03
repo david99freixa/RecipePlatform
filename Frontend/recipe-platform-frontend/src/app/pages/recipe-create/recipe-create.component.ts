@@ -1,3 +1,5 @@
+import { isRecipeImageUrl } from '../../shared/recipe-image/recipe-image-url';
+import { RecipeImageComponent } from '../../shared/recipe-image/recipe-image.component';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -12,7 +14,7 @@ import { AdminRecipeService } from '../../services/admin-recipe.service';
 @Component({
   selector: 'app-recipe-create',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [RecipeImageComponent, FormsModule, RouterLink],
   templateUrl: './recipe-create.component.html',
   styleUrl: './recipe-create.component.css',
 })
@@ -42,6 +44,7 @@ export class RecipeCreateComponent implements OnInit {
   // Dados principais
   title = '';
   description = '';
+  imageUrl = '';
   durationInMinutes = 30;
   difficulty = 0;
   categoryIds: number[] = [];
@@ -121,6 +124,7 @@ export class RecipeCreateComponent implements OnInit {
         // Preencher os dados principais
         this.title = detail.title;
         this.description = detail.description;
+        this.imageUrl = detail.imageUrl ?? '';
         this.durationInMinutes = detail.durationInMinutes;
         this.difficulty = detail.difficulty;
 
@@ -206,6 +210,7 @@ export class RecipeCreateComponent implements OnInit {
         // Preencher os dados principais
         this.title = detail.title;
         this.description = detail.description;
+        this.imageUrl = detail.imageUrl ?? '';
         this.durationInMinutes = detail.durationInMinutes;
 
         const difficulties: Record<string, number> = {
@@ -290,6 +295,11 @@ export class RecipeCreateComponent implements OnInit {
     }
   }
 
+  // Validar o endereço antes de enviar ou mostrar a imagem.
+  hasValidImage(): boolean {
+    return isRecipeImageUrl(this.imageUrl);
+  }
+
   submitRecipe(): void {
     if (this.loading() || !this.auth.currentUser()) {
       return;
@@ -312,10 +322,16 @@ export class RecipeCreateComponent implements OnInit {
       return;
     }
 
+    if (this.imageUrl.trim() && !this.hasValidImage()) {
+      this.error.set('Indica um endereço de imagem HTTPS válido (máximo de 2048 caracteres).');
+      return;
+    }
+
     // Preparar os dados para o Backend
     const data: SubmitRecipe = {
       title: this.title.trim(),
       description: this.description.trim(),
+      imageUrl: this.imageUrl.trim() || null,
       durationInMinutes: this.durationInMinutes,
       difficulty: this.difficulty,
       categoryIds: this.categoryIds,
