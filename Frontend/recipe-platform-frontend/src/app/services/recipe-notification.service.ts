@@ -85,8 +85,14 @@ export class RecipeNotificationService {
       });
   }
 
-  // Identificar uma decisão através do estado e da data
+  // Identificar a última decisão sobre uma receita
   private getDecisionKey(recipe: MyRecipe): string | null {
+    // Uma revisão pendente ainda não tem uma decisão
+    if (recipe.latestRevisionStatus === 'Pending') {
+      return null;
+    }
+
+    // Verificar decisões sobre revisões
     if (
       recipe.latestRevisionReviewedAt &&
       (recipe.latestRevisionStatus === 'Approved' || recipe.latestRevisionStatus === 'Rejected')
@@ -94,6 +100,7 @@ export class RecipeNotificationService {
       return `${recipe.id}-revision-${recipe.latestRevisionStatus}-${recipe.latestRevisionReviewedAt}`;
     }
 
+    // Verificar decisões sobre receitas originais
     if (recipe.reviewedAt && (recipe.status === 'Approved' || recipe.status === 'Rejected')) {
       return `${recipe.id}-recipe-${recipe.status}-${recipe.reviewedAt}`;
     }

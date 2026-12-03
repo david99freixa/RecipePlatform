@@ -125,6 +125,7 @@ public class RecipeRevisionService : IRecipeRevisionService
 
         // 6. Validar os ingredientes escritos pelo utilizador
         if (dto.Ingredients.Any(item =>
+            item == null ||
             string.IsNullOrWhiteSpace(item.Name) ||
             item.Name.Trim().Length > 150 ||
             !double.IsFinite(item.Quantity) ||
@@ -148,6 +149,7 @@ public class RecipeRevisionService : IRecipeRevisionService
 
         // 7. Validar a ordem e conteúdo dos passos
         if (dto.Steps.Any(step =>
+            step == null ||
             string.IsNullOrWhiteSpace(step.Title) ||
             string.IsNullOrWhiteSpace(step.Description)) ||
             !dto.Steps.Select(step => step.Order)
@@ -393,27 +395,31 @@ public class RecipeRevisionService : IRecipeRevisionService
         return true;
     }
 
+    // Rejeitar uma revisão sem alterar a receita original
     public bool Reject(int revisionId, string? reason)
     {
-        // Procurar a revisão que aguarda aprovação
-        var revision = _reviewRepository.GetByIdWithDetails(revisionId);
+        // O motivo da rejeição é obrigatório
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new ArgumentException(
+                "Indica o motivo da rejeição.");
+        }
+
+        var revision = _reviewRepository
+            .GetByIdWithDetails(revisionId);
 
         if (revision == null || revision.Status != Status.Pending)
+        {
             return false;
+        }
 
-        // Rejeitar apenas a revisão, não a receita original
         revision.Status = Status.Rejected;
         revision.ReviewedAt = DateTime.UtcNow;
-
-        // Guardar o motivo, caso seja fornecido
-        revision.RejectionReason = string.IsNullOrWhiteSpace(reason)
-            ? null
-            : reason.Trim();
+        revision.RejectionReason = reason.Trim();
 
         _unitOfWork.SaveChanges();
 
         return true;
     }
-
 
 }

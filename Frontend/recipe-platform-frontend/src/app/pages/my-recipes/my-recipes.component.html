@@ -144,24 +144,34 @@
                 }
 
                 @case ('Rejected') {
-                  <div class="alert alert-danger mt-3 mb-0">
-                    <strong>Última alteração rejeitada</strong>
+                  @if (!isRejectionDismissed(recipe)) {
+                    <div class="alert alert-danger alert-dismissible mt-3 mb-0">
+                      <!-- Dispensar o aviso -->
+                      <button
+                        type="button"
+                        class="btn-close"
+                        aria-label="Fechar aviso de rejeição"
+                        (click)="dismissRejection(recipe)"
+                      ></button>
 
-                    <p class="mt-2 mb-2">
-                      <strong>Motivo:</strong>
-                      {{ recipe.latestRevisionRejectionReason || 'Não foi indicado um motivo.' }}
-                    </p>
+                      <strong>Última alteração rejeitada</strong>
 
-                    @if (recipe.status === 'Approved') {
-                      <p class="mb-2">
-                        A versão original da tua receita continua disponível publicamente.
+                      <p class="mt-2 mb-2">
+                        <strong>Motivo:</strong>
+                        {{ recipe.latestRevisionRejectionReason || 'Não foi indicado um motivo.' }}
                       </p>
-                    }
 
-                    <p class="mb-0">
-                      Podes corrigir a receita e voltar a submetê-la para aprovação.
-                    </p>
-                  </div>
+                      @if (recipe.status === 'Approved') {
+                        <p class="mb-2">
+                          A versão original da tua receita continua disponível publicamente.
+                        </p>
+                      }
+
+                      <p class="mb-0">
+                        Podes corrigir a receita e voltar a submetê-la para aprovação.
+                      </p>
+                    </div>
+                  }
                 }
               }
               <!-- Eliminar uma receita própria -->

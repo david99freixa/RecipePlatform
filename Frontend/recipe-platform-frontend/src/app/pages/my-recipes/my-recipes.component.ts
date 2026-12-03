@@ -21,6 +21,9 @@ export class MyRecipesComponent implements OnInit {
   readonly deletingId = signal<number | null>(null);
   readonly success = signal('');
 
+  // Avisos de rejeição dispensados pelo utilizador
+  private readonly dismissedRejections = signal<string[]>([]);
+
   // Receitas do utilizador autenticado
   readonly recipes = signal<MyRecipe[]>([]);
 
@@ -47,6 +50,21 @@ export class MyRecipesComponent implements OnInit {
     this.recipeService.getMyRecipes().subscribe({
       next: (data) => {
         this.recipes.set(data);
+
+        // Recuperar os avisos anteriormente dispensados
+        for (const recipe of data) {
+          const key = this.rejectionKey(recipe);
+
+          try {
+            if (localStorage.getItem(key) === 'true') {
+              this.dismissedRejections.update((keys) =>
+                keys.includes(key) ? keys : [...keys, key],
+              );
+            }
+          } catch {
+            // Continuar sem recuperar os avisos guardados
+          }
+        }
 
         // Marcar as decisões apresentadas como consultadas
         this.notifications.markAsRead(data, userId);
@@ -77,14 +95,45 @@ export class MyRecipesComponent implements OnInit {
 
     return difficulties[difficulty] ?? difficulty;
   }
-  // Eliminar uma receita própria rejeitada
+
+  // Identificar cada decisão de rejeição
+  private rejectionKey(recipe: MyRecipe): string {
+    const userId = this.auth.currentUser()?.userId;
+
+    return `recipePlatform-dismissed-${userId}-${recipe.id}-${recipe.latestRevisionReviewedAt}`;
+  }
+
+  // Verificar se o aviso já foi dispensado
+  isRejectionDismissed(recipe: MyRecipe): boolean {
+    return this.dismissedRejections().includes(this.rejectionKey(recipe));
+  }
+
+  // Dispensar o aviso de rejeição
+  dismissRejection(recipe: MyRecipe): void {
+    const key = this.rejectionKey(recipe);
+
+    this.dismissedRejections.update((keys) => [...keys, key]);
+
+    // Guardar a decisão no browser
+    try {
+      localStorage.setItem(key, 'true');
+    } catch {
+      // O aviso permanece escondido durante a sessão do componente
+    }
+  }
+
+  // Eliminar uma receita própria
   deleteRecipe(recipe: MyRecipe): void {
     if (!this.auth.currentUser() || this.loading() || this.deletingId() !== null) {
       return;
     }
-    // Confirmar antes de eliminar definitivamente
+
+    // Informar o autor sobre as consequências da eliminação
     const confirmed = window.confirm(
-      `Pretendes eliminar definitivamente a receita "${recipe.title}"?`,
+      `Pretendes eliminar definitivamente a receita "${recipe.title}"?\n\n` +
+        'Os comentários, avaliações, favoritos e revisões associados ' +
+        'também serão eliminados.\n\n' +
+        'Esta operação não pode ser revertida.',
     );
 
     if (!confirmed) {

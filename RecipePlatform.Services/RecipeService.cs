@@ -86,6 +86,7 @@ public class RecipeService : IRecipeService
 
         // 4. Validar os ingredientes introduzidos
         if (dto.Ingredients.Any(item =>
+            item == null ||
             string.IsNullOrWhiteSpace(item.Name) ||
             item.Name.Trim().Length > 150 ||
             !double.IsFinite(item.Quantity) ||
@@ -119,6 +120,7 @@ public class RecipeService : IRecipeService
 
         // 7. Validar a numeração e o conteúdo dos passos
         if (dto.Steps.Any(step =>
+            step == null ||
             string.IsNullOrWhiteSpace(step.Title) ||
             string.IsNullOrWhiteSpace(step.Description)) ||
             !dto.Steps.Select(step => step.Order)
@@ -241,31 +243,31 @@ public class RecipeService : IRecipeService
         return true;
     }
 
+    // Rejeitar uma receita pendente
     public bool RejectRecipe(int id, string? reason)
     {
-        // Procura a receita pelo ID
+        // O motivo da rejeição é obrigatório
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new ArgumentException(
+                "Indica o motivo da rejeição.");
+        }
+
         var recipe = _recipeRepository.GetById(id);
 
-        // Apenas permite rejeitar receitas pendentes
         if (recipe == null || recipe.Status != Status.Pending)
         {
             return false;
         }
 
-        // Regista a rejeição e o motivo, caso exista
         recipe.Status = Status.Rejected;
         recipe.ReviewedAt = DateTime.UtcNow;
+        recipe.RejectionReason = reason.Trim();
 
-        recipe.RejectionReason = string.IsNullOrWhiteSpace(reason)
-            ? null
-            : reason.Trim();
-
-        // Guarda as alterações no SQL Server
         _unitOfWork.SaveChanges();
 
         return true;
     }
-
 
     public List<Recipe> SearchApproved(RecipeSearchDto filters)
     {
