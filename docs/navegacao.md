@@ -44,3 +44,5 @@ flowchart TD
 ```
 
 Utilizei o mesmo formulário para criar receitas, editar receitas próprias e editar receitas como Admin. No painel de administração, a lista de todas as receitas pode ser aberta ou fechada para facilitar o acesso às receitas pendentes. Se o endereço não existir, o utilizador volta à página inicial.
+
+Os cartões e o detalhe apresentam fotografias quando existem. O formulário de receitas permite indicar e pré-visualizar uma imagem. Em As minhas receitas, os avisos da última revisão podem ser fechados com X.

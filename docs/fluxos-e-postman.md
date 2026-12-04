@@ -65,10 +65,28 @@ Para fundir ingredientes, preencher `sourceIngredientId` com o ID a eliminar e `
 
 Os pedidos de segurança estão na pasta 09. Os testes de dados inválidos encontram-se nas pastas 03 e 06.
 
-## 6. Testar no browser
+## 6. Fotografias
 
-Utilizar uma janela normal com a conta Admin e uma janela anónima com a conta User. Criar uma receita, aprovar, editar e rejeitar a revisão. Confirmar os contadores, o motivo de rejeição e a opção de fechar o aviso com X. Os contadores são atualizados a cada 20 segundos ou durante a navegação. Pode ser necessário voltar a entrar em As minhas receitas para atualizar os cartões.
+Nos pedidos de submissão, revisão ou edição administrativa de uma receita, é possível acrescentar a propriedade `imageUrl` ao JSON. Por exemplo:
+
+```json
+"imageUrl": "/images/recipes/arroz-de-frango.webp"
+```
+
+Este caminho usa uma das imagens locais do projeto. Também é possível usar um endereço HTTPS de uma fotografia externa. Para remover uma imagem, enviar `"imageUrl": null` no pedido de edição ou revisão, mantendo os restantes campos necessários.
+
+- Criar uma receita de teste com imagem e aprová-la como Admin.
+- Submeter uma revisão com outra fotografia. A imagem pública anterior deve manter-se até à aprovação.
+- Aprovar a revisão e confirmar a nova imagem.
+- Submeter outra revisão sem imagem, aprovar e confirmar que aparece a imagem predefinida.
+- Experimentar um endereço HTTP em vez de HTTPS. A API deve devolver 400.
+
+Os exemplos da coleção continuam válidos sem `imageUrl`, uma vez que a propriedade é opcional. Utilizar apenas receitas de teste nestas operações.
+
+## 7. Testar no browser
+
+Utilizar uma janela normal com a conta Admin e uma janela anónima com a conta User. Criar uma receita, aprovar, editar e rejeitar a revisão. Confirmar os contadores, o motivo de rejeição e a opção de fechar os avisos de aprovação ou rejeição das revisões com X. Os contadores são atualizados a cada 20 segundos ou durante a navegação. Pode ser necessário voltar a entrar em As minhas receitas para atualizar os cartões.
 
 No final, eliminar apenas as receitas de teste e manter as dez receitas de demonstração.
 
-A coleção contém 64 pedidos preparados. Os 118 testes automatizados do projeto são executados separadamente. Não guardar no GitHub os tokens que o Postman preenche durante os testes.
+A coleção contém 64 pedidos preparados. Os 129 testes automatizados do projeto são executados separadamente. Não guardar no GitHub os tokens que o Postman preenche durante os testes.

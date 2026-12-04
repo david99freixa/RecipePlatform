@@ -5,7 +5,7 @@ As entidades estão na pasta `Entities` do projeto `RecipePlatform.Domain`. Util
 | Entidade | Para que serve |
 | --- | --- |
 | `User` | Identidade, nome, email, hash da password, role e bloqueio. |
-| `Recipe` | Receita original, autor, título, descrição, dificuldade, duração e estado de moderação. |
+| `Recipe` | Receita original, autor, título, descrição, dificuldade, duração, fotografia opcional e estado de moderação. |
 | `Category` | Categoria de receitas; uma receita pode ter várias categorias. |
 | `Ingredient` | Catálogo de ingredientes, com indicação de validação. |
 | `RecipeIngredient` | Associação entre receita e ingrediente, com quantidade e unidade. |
@@ -13,7 +13,7 @@ As entidades estão na pasta `Entities` do projeto `RecipePlatform.Domain`. Util
 | `Comment` | Comentário de um utilizador numa receita, com texto e data de criação. |
 | `Rating` | Avaliação de 1 a 5 de um utilizador numa receita. |
 | `Favorite` | Associação de uma receita à lista de favoritos de um utilizador. |
-| `RecipeRevision` | Versão proposta de uma receita, com dados próprios, estado e motivo de rejeição. |
+| `RecipeRevision` | Versão proposta de uma receita, com dados próprios (incluindo fotografia opcional), estado e motivo de rejeição. |
 | `RecipeRevisionCategory` | Associação entre revisão e categoria. |
 | `RecipeRevisionIngredient` | Associação entre revisão e ingrediente, com quantidade e unidade. |
 | `RecipeRevisionStep` | Passo de preparação da revisão. |
@@ -49,7 +49,8 @@ No diagrama, as linhas mostram as relações entre as entidades. Ao criar uma re
 - A avaliação e o favorito não se repetem para o mesmo par utilizador/receita.
 - A associação ingrediente/receita e ingrediente/revisão é única em cada respetivo conjunto.
 - O autor não pode avaliar a sua própria receita. Só receitas aprovadas são públicas.
-- A revisão mantém os seus próprios ingredientes, passos e categorias, sem alterar a receita original até à aprovação.
+- A revisão mantém os seus próprios ingredientes, passos, categorias e fotografia, sem alterar a receita original até à aprovação.
+- `Recipe` e `RecipeRevision` têm uma propriedade opcional `ImageUrl`, com um máximo de 2048 caracteres. A migration `AddRecipeImages` cria as duas colunas.
 - A eliminação definitiva de uma receita remove os dados dependentes e preserva as entidades de catálogo e os utilizadores.
 - A fusão de ingredientes preserva quantidades e unidades; não é permitida quando os dois ingredientes coexistem na mesma receita ou revisão.
 
